@@ -1209,17 +1209,17 @@ MonoBehaviour:
   playerTier1:
     GaugeMax: 1000
     GaugePerHit: 50
-    GaugeDrainPerSecond: 300
+    GaugeDrainPerSecond: 100
     HitScore: 100
   playerTier2:
     GaugeMax: 1000
     GaugePerHit: 50
-    GaugeDrainPerSecond: 1000
+    GaugeDrainPerSecond: 500
     HitScore: 200
   playerTier3:
     GaugeMax: 1000
     GaugePerHit: 50
-    GaugeDrainPerSecond: 1500
+    GaugeDrainPerSecond: 1000
     HitScore: 500
   feverScreamClip: {fileID: 8300000, guid: 1ed6a4c8e5b14364ca3ab6d17ca8e570, type: 3}
   feverScreamSource: {fileID: 0}
