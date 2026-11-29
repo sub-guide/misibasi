@@ -1,13 +1,13 @@
 # 05_OIIA
 
 > 문서 기준일: 코드·씬 파일 직접 분석 (추측 없음). **에디터 조작 가이드·플레이 검증 체크리스트는 본 문서에 두지 않는다** (`Project_Master_Context.md` §2·§3). 검증 타임라인은 `02_개발_진행_일지.md`.  
-> **갱신**: 2026-11-28 — `UiShake`와 스피커 본체 흔들림 제거. ABXY·십자 UI 코드 제거. L/R 표시와 10키 입력은 유지. 분출 글자·관중 Perlin은 유지.
+> **갱신**: 2026-11-29 — 슬롯 바인딩을 `ElectricBoards` · `Guage` · `Spekers` · `Background/Bg_2·Bg_3`로 다시 연결. L/R 버튼은 비움.
 
 ---
 
 ## 0. 현재 상태
 
-> **상태**: 개인 티어, 게이지·스피커·점수 이펙트. 배경·DjBox·스피커 본체는 흔들리지 않음. 화면 버튼은 L/R만. 이번 변경은 **미검증**.
+> **상태**: 개인 티어, 게이지·스피커·점수 이펙트. 슬롯은 `Background`·`ElectricBoards`·`Guage`·`Spekers`에 연결. L/R는 `Buttons_LR`. **Play 확인**(2026-11-29).
 
 ### 한 줄 요약
 
@@ -15,12 +15,12 @@
 
 | 항목 | 값 |
 |------|-----|
-| 빌드업 | 씬 `tier1DurationSeconds` **6.5** (코드 기본 5). `Bg_Space`만. 입력·Highlight·고양이·관중·빔·Scream·흔들림 없음. 개인 티어는 1, 게이지 0, 감소 없음 |
+| 빌드업 | 씬 `tier1DurationSeconds` **6.5** (코드 기본 5). `Bg_2`만. 입력·Highlight·고양이·관중·빔·Scream·흔들림 없음. 개인 티어는 1, 게이지 0, 감소 없음 |
 | 연타 | `mainRoundDurationSeconds`. 씬 **26**. L/R Highlight · 10키 전부 정답. 티어는 슬롯마다 따로 |
 | 게이지 | 티어별 `playerTier1/2/3`. 기본 최대 **100** · 입력 **+8** · 초당 **20** 감소. 그 티어 최대를 넘긴 양만 다음 티어로 이월. 0이면 한 단계 하락 후 **아래 티어** 최대에서 다시 감소. 3도 하락. 1에서 0이면 1에 머무름. 하락으로 채운 최대는 승급이 아님. 막대는 `Gauge / 그 티어 GaugeMax` |
-| 개인 티어 1 | `StageScreen` 기본 이미지. Space·Club 끔. 빔·관중·Scream 없음. 입력마다 `SpinOnce`. 흔들림 없음 |
-| 개인 티어 2 | `Bg_Space`. 빔·관중·Scream 없음. `SpinOnce`. 스피커는 티어 2 수치. 본체는 슬라이드만 |
-| 개인 티어 3 | `Bg_Club`. 네온 Beam · 관중 상승·Perlin · Scream · `SpinLoop`. 스피커는 티어 3 수치. 0이면 티어 2로 내려가고 관중은 즉시 숨김 |
+| 개인 티어 1 | `BG_1`. `Bg_2`·`Bg_3` 끔. 빔·관중·Scream 없음. 입력마다 `SpinOnce` |
+| 개인 티어 2 | `Bg_2`. 빔·관중·Scream 없음. `SpinOnce`. 스피커는 티어 2 수치. 본체는 슬라이드만 |
+| 개인 티어 3 | `Bg_3`. 네온 Beam · 관중 상승·Perlin · Scream · `SpinLoop`. 스피커는 티어 3 수치. 0이면 티어 2로 내려가고 관중은 즉시 숨김 |
 | BGM | 라운드 시작과 함께 `mainBgmClip` 루프. 씬 `bgmStartTimeSeconds` **27** (코드 기본 0). 한 바퀴 뒤 곡의 처음으로 복귀 |
 | 입력 | 10키 아무거나. 한 프레임에 여러 키가 눌려도 **1회** |
 | 점수 | 누르기 전 티어의 `HitScore`. 세 티어 기본 **100**. 12글자 완성 추가 +500은 티어와 무관. 그 입력으로 티어가 올라도 점수는 누르기 전 티어. 운영자 점수는 현재 티어 `HitScore`만. 게이지·패턴은 올리지 않음 |
@@ -68,11 +68,13 @@ BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시
 
 | 이름 | 역할 |
 |------|------|
-| `StageScreen` | 전광판. 자식 `Mask` 안에 `Bg_Space` / `Bg_Club`. Cat · SpotlightL/R |
-| `DjBox` | Score · Combo · `Gauge_L/R_1~3` · SubPatternGuide · Speakers · L/R. 자신과 자식은 위치 진동 없음 |
-| `SpeakerL_1~3` / `SpeakerR_1~3` | 티어까지 누적. 각 Body · WooferTop · WooferBottom |
+| `Background` | 전광판. `BG_1`은 항상 켜 둔다. `Bg_2`는 티어 2·빌드업. `Bg_3`는 티어 3 |
+| `ElectricBoards` | `Score/Score_Text` · `Combo/Combo_Text` · `Pattern/Pattern_Text` |
+| `Guage` | `Gauge_L/R` 안 `GaugeFill_*_1~3`. `Frame`은 채우지 않음 |
+| `Spekers` | `SpeakerL_1~3` / `SpeakerR_1~3`. 각 Body · WooferTop · WooferBottom |
 | `Crowd` | 개인 티어 3에 상승 후 Perlin. 내려가면 즉시 숨김 |
-| `Waiting` | 비참가 |
+| `SpotlightL` / `SpotlightR` | 자식 `Fixture` · `Beam` |
+| `Cat` · `Waiting` | 고양이 · 비참가 |
 
 개편 전 캡처 `Documentation/images/oiia/` 는 현재 화면이 아니다.
 
@@ -84,16 +86,17 @@ BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시
 
 | 필드 | 역할 |
 |------|------|
-| `WaitingText` · `SlotPanelBackgroundImage` · `CatAnimator` | 공통 |
-| `DjBoxRoot` · Shoulder · `DjPadButtons[10]` | L/R만 채움. A/B/X/Y·십자 칸은 null. 입력 인덱스는 10키 |
-| `HudScoreText` | `DjBox/Score`. 점수. 항상 표시. 자식 `T1`~`T3` 각 4개는 입력 점수 이펙트 |
-| `HudComboText` | `HudDisplay/Combo`. `{n}<size=55%> COMBO</size>`. 0이면 숨김 |
-| `TierGaugeLeft[3]` · `TierGaugeRight[3]` | `Gauge_L_1~3` · `Gauge_R_1~3`. 현재 티어 쌍만 켜고 `fillAmount = Gauge / 그 티어 GaugeMax`. 자식 `Frame`은 채우지 않음 |
-| `SubPatternGuideText` | 맞춘 접두만 대문자 |
-| `SpeakerLeft[3]` · `SpeakerRight[3]` | `SpeakerL_1~3` · `SpeakerR_1~3`. `DjBox` 직속 또는 한 단계 자식(`Spekers`)에서 찾음. 티어 n까지 켜짐 |
-| `StageScreenRoot` · `StageBackgroundSpace` · `StageBackgroundClub` | 배경은 `Mask` 아래에서 찾음 |
-| `CrowdRoot` · `CrowdImage` | 관중 |
-| `SpotlightL/R` Root·Fixture·Beam | 연타 중 Fixture. Beam은 개인 티어 3만 |
+| `WaitingText` · `SlotPanelBackgroundImage` · `CatAnimator` | 루트 `Waiting` · 루트 Image · 루트 `Cat` |
+| `DjBoxRoot` | 슬롯 루트. 분출 글자 좌표. L/R는 중첩 프리팹 `Buttons_LR`의 `SnesPlayerShoulderButtons`. `DjPadButtons` 4·5에 이미 연결 |
+| `HudScoreText` | `ElectricBoards/Score/Score_Text`. 자식 `T1`~`T3` 각 4개는 입력 점수 이펙트 |
+| `HudComboText` | `ElectricBoards/Combo/Combo_Text`. `{n}<size=55%> COMBO</size>`. 0이면 숨김 |
+| `TierGaugeLeft[3]` · `TierGaugeRight[3]` | `Guage/Gauge_L/GaugeFill_L_1~3` · `Guage/Gauge_R/GaugeFill_R_1~3`. 현재 티어 칸만 켜고 `fillAmount = Gauge / 그 티어 GaugeMax` |
+| `SubPatternGuideText` | `ElectricBoards/Pattern/Pattern_Text`. 맞춘 접두만 대문자 |
+| `SpeakerLeft[3]` · `SpeakerRight[3]` | `Spekers/SpeakerL_1~3` · `SpeakerR_1~3`. 티어 n까지 켜짐 |
+| `StageScreenRoot` | `Background` |
+| `StageBackgroundSpace` · `StageBackgroundClub` | `Background/Bg_2` · `Background/Bg_3`. `BG_1`은 코드가 끄지 않음 |
+| `CrowdRoot` · `CrowdImage` | 루트 `Crowd` |
+| `SpotlightL/R` Root·Fixture·Beam | 루트 `SpotlightL/R`. 연타 중 Fixture. Beam은 개인 티어 3만 |
 
 ---
 
@@ -122,10 +125,10 @@ EMPTY 슬롯은 무시한다.
 
 | 시스템 | 동작 |
 |--------|------|
-| 위치 진동 | 배경·DjBox·스피커 본체는 흔들리지 않음. `OiiaMinigameModule.UiShake`는 삭제 |
+| 위치 진동 | 배경·슬롯 UI·스피커 본체는 흔들리지 않음. `OiiaMinigameModule.UiShake`는 삭제 |
 | Speakers | `SpeakerL/R_1~3`. 티어 n이면 1~n이 제자리로 들어오고, 더 높은 번호는 나간다. 왼쪽은 왼쪽, 오른쪽은 오른쪽. 거리 `speakerSlideDistance`(기본 400) · 시간 `speakerSlideSeconds`(기본 0.4). 본체 오프셋 없음. 패턴 스텝마다 우퍼 펄스 · O/I/A 글자 비행과 Perlin · 현재 티어 `speakerTier1/2/3` |
 | Spotlight | 연타 중 Fixture. Beam 스트로보는 개인 티어 3 |
-| StageBackground | 빌드업 Space. 연타 티어 1은 둘 다 끔(StageScreen 기본). 티어 2 Space. 티어 3 Club |
+| StageBackground | 빌드업 `Bg_2`. 연타 티어 1은 `Bg_2`·`Bg_3` 끔(`BG_1`). 티어 2 `Bg_2`. 티어 3 `Bg_3` |
 | Crowd | 개인 티어 3 진입 시 Rising → Active(Perlin). 이탈 시 즉시 숨김. 퇴장 페이드 없음 |
 | CatAnimator | 빌드업 숨김. 연타 티어 1·2는 입력마다 `SpinOnce`. 티어 3은 `SpinLoop` |
 

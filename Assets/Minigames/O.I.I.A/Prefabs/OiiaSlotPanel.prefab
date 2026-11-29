@@ -2775,7 +2775,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.15686275, b: 0.15686275, a: 1}
+  m_Color: {r: 1, g: 0.78431374, b: 0.78431374, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3000,7 +3000,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.15686275, b: 0.15686275, a: 1}
+  m_Color: {r: 1, g: 0.78431374, b: 0.78431374, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3297,7 +3297,7 @@ GameObject:
   - component: {fileID: 2097966802513269709}
   - component: {fileID: 4941692723145033131}
   m_Layer: 5
-  m_Name: Bg_2
+  m_Name: Bg_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3912,7 +3912,7 @@ MonoBehaviour:
   CatAnimator: {fileID: 3606543636135790608}
   SlotPanelBackgroundImage: {fileID: 5158172817736666853}
   WaitingText: {fileID: 3910714945397840161}
-  DjBoxRoot: {fileID: 2837604266897327512}
+  DjBoxRoot: {fileID: 7731883047119685750}
   DjShoulderButtons: {fileID: 7038786937723631674}
   DjPadButtons:
   - {fileID: 0}
@@ -4077,8 +4077,8 @@ RectTransform:
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 3403478456438472950}
-  - {fileID: 3499662273245566799}
   - {fileID: 6161470731177519420}
+  - {fileID: 3499662273245566799}
   - {fileID: 8348367886770725163}
   m_Father: {fileID: 7731883047119685750}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -4504,7 +4504,7 @@ GameObject:
   - component: {fileID: 5497939462094973202}
   - component: {fileID: 6960850501865306368}
   m_Layer: 5
-  m_Name: Bg_3
+  m_Name: Bg_2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
