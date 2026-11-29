@@ -82,7 +82,7 @@ BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시
 
 ## 4. UI 바인딩
 
-`OiiaSlotPanelBindings` → `SlotUiBindings`.
+`OiiaSlotPanelBindings` → `SlotUiBindings`. 아래 참조는 프리팹 Inspector에 저장된다. `DjBox`·`StageScreen`이 없으면 `Awake`가 이 칸을 다시 찾지 않는다.
 
 | 필드 | 역할 |
 |------|------|

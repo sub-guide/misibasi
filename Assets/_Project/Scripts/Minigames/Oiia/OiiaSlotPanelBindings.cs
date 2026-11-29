@@ -5,10 +5,10 @@ using UnityEngine.UI;
 
 namespace MiniParty.Minigames.Oiia
 {
-    /// <summary>
-    /// <see cref="OiiaSlotPanel"/> 프리팹 루트. 자식 이름 규칙으로 UI 참조를 채우고
-    /// <see cref="OiiaMinigameModule"/> 에 전달한다.
-    /// </summary>
+        /// <summary>
+        /// <see cref="OiiaSlotPanel"/> 프리팹 루트. 참조는 프리팹 Inspector에 둔다.
+        /// <see cref="OiiaMinigameModule"/> 에 전달한다.
+        /// </summary>
     [DisallowMultipleComponent]
     public sealed class OiiaSlotPanelBindings : MonoBehaviour
     {
@@ -28,14 +28,14 @@ namespace MiniParty.Minigames.Oiia
         [Header("콤보 (HudDisplay 밖 · 독립)")]
         public TMP_Text HudComboText;
 
-        [Header("티어 게이지 (Guage/Gauge_L·R/GaugeFill_*_1~3)")]
+        [Header("티어 게이지")]
         public Image[] TierGaugeLeft;
         public Image[] TierGaugeRight;
 
         [Header("서브 패턴 가이드")]
         public TMP_Text SubPatternGuideText;
 
-        [Header("스피커 (Spekers/SpeakerL·R_1~3)")]
+        [Header("스피커")]
         public RectTransform[] SpeakerLeft;
         public RectTransform[] SpeakerRight;
 
@@ -97,83 +97,127 @@ namespace MiniParty.Minigames.Oiia
         {
             Transform root = transform;
 
-            DjBoxRoot = root as RectTransform;
             WaitingText = GetDirectChildComponent<TMP_Text>(root, "Waiting");
             SlotPanelBackgroundImage = GetComponent<Image>();
-            CatAnimator = GetDirectChildComponent<Animator>(root, "Cat");
 
-            HudScoreText = FindPathComponent<TMP_Text>(root, "ElectricBoards", "Score", "Score_Text");
-            HudComboText = FindPathComponent<TMP_Text>(root, "ElectricBoards", "Combo", "Combo_Text");
-            SubPatternGuideText = FindPathComponent<TMP_Text>(root, "ElectricBoards", "Pattern", "Pattern_Text");
+            if (CatAnimator == null)
+                CatAnimator = GetDirectChildComponent<Animator>(root, "Cat");
 
-            WireGaugeFills(root, "Gauge_L", "GaugeFill_L_", ref TierGaugeLeft);
-            WireGaugeFills(root, "Gauge_R", "GaugeFill_R_", ref TierGaugeRight);
-
-            Transform speakers = root.Find("Spekers");
-            SpeakerLeft = WireSpeakerRoots(speakers != null ? speakers : root, "SpeakerL_");
-            SpeakerRight = WireSpeakerRoots(speakers != null ? speakers : root, "SpeakerR_");
-
-            Transform background = root.Find("Background");
-            StageScreenRoot = background as RectTransform;
-            StageBackgroundSpace = FindGraphic(background, "Bg_2");
-            StageBackgroundClub = FindGraphic(background, "Bg_3");
-
-            CrowdRoot = null;
-            CrowdImage = null;
-            AutoWireCrowd(root);
-
-            SpotlightLRoot = null;
-            SpotlightLFixture = null;
-            SpotlightLBeam = null;
-            SpotlightRRoot = null;
-            SpotlightRFixture = null;
-            SpotlightRBeam = null;
-            AutoWireSpotlight(root, "SpotlightL", "SpotL", "Light_L",
-                ref SpotlightLRoot, ref SpotlightLFixture, ref SpotlightLBeam);
-            AutoWireSpotlight(root, "SpotlightR", "SpotR", "Light_R",
-                ref SpotlightRRoot, ref SpotlightRFixture, ref SpotlightRBeam);
-
+            AutoWireDjBox(root);
+            AutoWireStageScreen(root);
             EnsureDjPadButtonsArray();
         }
 
-        static RectTransform[] WireSpeakerRoots(Transform parent, string prefix)
+        void AutoWireDjBox(Transform root)
+        {
+            Transform djBox = root.Find("DjBox");
+            if (djBox == null)
+                djBox = root.Find("DjingBox");
+
+            if (djBox == null)
+                return;
+
+            DjBoxRoot = djBox as RectTransform;
+
+            if (DjShoulderButtons == null)
+                DjShoulderButtons = djBox.GetComponentInChildren<SnesPlayerShoulderButtons>(true);
+
+            Transform hud = djBox.Find("HudDisplay");
+            if (hud == null)
+                hud = djBox.Find("Hud");
+
+            HudScoreText = FindTmp(djBox, "Score", "HudScore");
+            if (HudScoreText == null && hud != null)
+                HudScoreText = FindTmp(hud, "Score", "HudScore");
+
+            if (hud != null)
+                HudComboText = FindTmp(hud, "Combo", "HudCombo");
+            if (HudComboText == null)
+                HudComboText = FindTmp(djBox, "Combo", "HudCombo");
+            if (HudComboText == null)
+                HudComboText = FindTmp(root, "Combo", "HudCombo");
+
+            KeepTierGauges(djBox, "Gauge_L_", ref TierGaugeLeft);
+            KeepTierGauges(djBox, "Gauge_R_", ref TierGaugeRight);
+
+            if (SubPatternGuideText == null)
+                SubPatternGuideText = FindTmp(djBox, "SubPatternGuide", "SubPattern", "LyricsGuide");
+
+            SpeakerLeft = WireSpeakerRoots(djBox, "SpeakerL_");
+            SpeakerRight = WireSpeakerRoots(djBox, "SpeakerR_");
+
+            if (CrowdRoot == null)
+                AutoWireCrowd(djBox);
+            if (CrowdRoot == null)
+                AutoWireCrowd(root);
+        }
+
+        static RectTransform[] WireSpeakerRoots(Transform djBox, string prefix)
         {
             var roots = new RectTransform[3];
-            if (parent == null)
-                return roots;
-
             for (var tier = 1; tier <= roots.Length; tier++)
-                roots[tier - 1] = parent.Find(prefix + tier) as RectTransform;
+            {
+                string name = prefix + tier;
+                Transform speaker = djBox.Find(name);
+                if (speaker == null)
+                {
+                    for (var c = 0; c < djBox.childCount; c++)
+                    {
+                        speaker = djBox.GetChild(c).Find(name);
+                        if (speaker != null)
+                            break;
+                    }
+                }
+
+                roots[tier - 1] = speaker as RectTransform;
+            }
 
             return roots;
         }
 
-        static void WireGaugeFills(Transform root, string sideName, string fillPrefix, ref Image[] gauges)
+        void AutoWireStageScreen(Transform root)
         {
-            if (gauges == null || gauges.Length != 3)
-                gauges = new Image[3];
+            Transform stage = root.Find("StageScreen");
+            if (stage == null)
+                stage = root.Find("BillboardScreen");
 
-            Transform side = FindPath(root, "Guage", sideName);
-            for (var tier = 1; tier <= 3; tier++)
+            if (stage == null)
+                return;
+
+            StageScreenRoot = stage as RectTransform;
+            Transform bgParent = stage.Find("Mask");
+            if (bgParent == null)
+                bgParent = stage;
+
+            if (StageBackgroundSpace == null)
+                StageBackgroundSpace = FindGraphic(bgParent, "Bg_Space", "BgSpace", "Space");
+
+            if (StageBackgroundClub == null)
+                StageBackgroundClub = FindGraphic(bgParent, "Bg_Club", "BgClub", "Club");
+
+            if (CatAnimator == null)
             {
-                Transform fill = side != null ? side.Find(fillPrefix + tier) : null;
-                gauges[tier - 1] = fill != null ? fill.GetComponent<Image>() : null;
+                Transform cat = stage.Find("Cat");
+                if (cat != null)
+                    CatAnimator = cat.GetComponent<Animator>();
             }
-        }
 
-        static T FindPathComponent<T>(Transform root, params string[] names) where T : Component
-        {
-            Transform target = FindPath(root, names);
-            return target != null ? target.GetComponent<T>() : null;
-        }
+            AutoWireSpotlight(stage, "SpotlightL", "SpotL", "Light_L",
+                ref SpotlightLRoot, ref SpotlightLFixture, ref SpotlightLBeam);
+            AutoWireSpotlight(stage, "SpotlightR", "SpotR", "Light_R",
+                ref SpotlightRRoot, ref SpotlightRFixture, ref SpotlightRBeam);
 
-        static Transform FindPath(Transform root, params string[] names)
-        {
-            Transform current = root;
-            for (var i = 0; i < names.Length && current != null; i++)
-                current = current.Find(names[i]);
+            if (SpotlightLRoot == null)
+                AutoWireSpotlight(root, "SpotlightL", "SpotL", "Light_L",
+                    ref SpotlightLRoot, ref SpotlightLFixture, ref SpotlightLBeam);
 
-            return current;
+            if (SpotlightRRoot == null)
+                AutoWireSpotlight(root, "SpotlightR", "SpotR", "Light_R",
+                    ref SpotlightRRoot, ref SpotlightRFixture, ref SpotlightRBeam);
+
+            AutoWireCrowd(stage);
+            if (CrowdRoot == null)
+                AutoWireCrowd(root);
         }
 
         void AutoWireCrowd(Transform parent)
@@ -266,6 +310,22 @@ namespace MiniParty.Minigames.Oiia
             return child != null ? child.GetComponent<T>() : null;
         }
 
+        static TMP_Text FindTmp(Transform parent, params string[] names)
+        {
+            for (var i = 0; i < names.Length; i++)
+            {
+                Transform t = parent.Find(names[i]);
+                if (t == null)
+                    continue;
+
+                TMP_Text tmp = t.GetComponent<TMP_Text>();
+                if (tmp != null)
+                    return tmp;
+            }
+
+            return null;
+        }
+
         static Graphic FindGraphic(Transform parent, params string[] names)
         {
             if (parent == null)
@@ -283,6 +343,20 @@ namespace MiniParty.Minigames.Oiia
             }
 
             return null;
+        }
+
+        static void KeepTierGauges(Transform djBox, string prefix, ref Image[] gauges)
+        {
+            if (gauges == null || gauges.Length != 3)
+                gauges = new Image[3];
+
+            for (var tier = 1; tier <= 3; tier++)
+            {
+                if (gauges[tier - 1] != null)
+                    continue;
+
+                gauges[tier - 1] = FindImage(djBox, prefix + tier);
+            }
         }
 
         static Image FindImage(Transform parent, params string[] names)
