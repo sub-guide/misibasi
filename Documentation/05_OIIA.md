@@ -1,7 +1,7 @@
 # 05_OIIA
 
 > 문서 기준일: 코드·씬 파일 직접 분석 (추측 없음). **에디터 조작 가이드·플레이 검증 체크리스트는 본 문서에 두지 않는다** (`Project_Master_Context.md` §2·§3). 검증 타임라인은 `02_개발_진행_일지.md`.  
-> **갱신**: 2026-11-29 — 슬롯 바인딩을 `ElectricBoards` · `Guage` · `Spekers` · `Background/Bg_2·Bg_3`로 다시 연결. L/R 버튼은 비움.
+> **갱신**: 2026-11-29 — 슬롯 Inspector 바인딩 · 게이지는 지금 티어 이하 칸 유지 (`ApplyTierGaugePair`). L/R는 `Buttons_LR`.
 
 ---
 
@@ -17,7 +17,7 @@
 |------|-----|
 | 빌드업 | 씬 `tier1DurationSeconds` **6.5** (코드 기본 5). `Bg_2`만. 입력·Highlight·고양이·관중·빔·Scream·흔들림 없음. 개인 티어는 1, 게이지 0, 감소 없음 |
 | 연타 | `mainRoundDurationSeconds`. 씬 **26**. L/R Highlight · 10키 전부 정답. 티어는 슬롯마다 따로 |
-| 게이지 | 티어별 `playerTier1/2/3`. 기본 최대 **100** · 입력 **+8** · 초당 **20** 감소. 그 티어 최대를 넘긴 양만 다음 티어로 이월. 0이면 한 단계 하락 후 **아래 티어** 최대에서 다시 감소. 3도 하락. 1에서 0이면 1에 머무름. 하락으로 채운 최대는 승급이 아님. 막대는 `Gauge / 그 티어 GaugeMax` |
+| 게이지 | 티어별 `playerTier1/2/3`. 기본 최대 **100** · 입력 **+8** · 초당 **20** 감소. 그 티어 최대를 넘긴 양만 다음 티어로 이월. 0이면 한 단계 하락 후 **아래 티어** 최대에서 다시 감소. 3도 하락. 1에서 0이면 1에 머무름. 하락으로 채운 최대는 승급이 아님. 화면은 지금 티어 이하 칸을 켜 두고, 더 높은 칸만 끈다. 채움은 지금 티어만 `Gauge / GaugeMax`. 그 아래는 가득 |
 | 개인 티어 1 | `BG_1`. `Bg_2`·`Bg_3` 끔. 빔·관중·Scream 없음. 입력마다 `SpinOnce` |
 | 개인 티어 2 | `Bg_2`. 빔·관중·Scream 없음. `SpinOnce`. 스피커는 티어 2 수치. 본체는 슬라이드만 |
 | 개인 티어 3 | `Bg_3`. 네온 Beam · 관중 상승·Perlin · Scream · `SpinLoop`. 스피커는 티어 3 수치. 0이면 티어 2로 내려가고 관중은 즉시 숨김 |
@@ -90,7 +90,7 @@ BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시
 | `DjBoxRoot` | 슬롯 루트. 분출 글자 좌표. L/R는 중첩 프리팹 `Buttons_LR`의 `SnesPlayerShoulderButtons`. `DjPadButtons` 4·5에 이미 연결 |
 | `HudScoreText` | `ElectricBoards/Score/Score_Text`. 자식 `T1`~`T3` 각 4개는 입력 점수 이펙트 |
 | `HudComboText` | `ElectricBoards/Combo/Combo_Text`. `{n}<size=55%> COMBO</size>`. 0이면 숨김 |
-| `TierGaugeLeft[3]` · `TierGaugeRight[3]` | `Guage/Gauge_L/GaugeFill_L_1~3` · `Guage/Gauge_R/GaugeFill_R_1~3`. 현재 티어 칸만 켜고 `fillAmount = Gauge / 그 티어 GaugeMax` |
+| `TierGaugeLeft[3]` · `TierGaugeRight[3]` | `Guage/Gauge_L/GaugeFill_L_1~3` · `Guage/Gauge_R/GaugeFill_R_1~3`. 지금 티어 이하 칸은 켜 둔다. 더 높은 칸만 끈다. 채움은 지금 티어만 `Gauge / GaugeMax`. 그 아래는 1 |
 | `SubPatternGuideText` | `ElectricBoards/Pattern/Pattern_Text`. 맞춘 접두만 대문자 |
 | `SpeakerLeft[3]` · `SpeakerRight[3]` | `Spekers/SpeakerL_1~3` · `SpeakerR_1~3`. 티어 n까지 켜짐 |
 | `StageScreenRoot` | `Background` |

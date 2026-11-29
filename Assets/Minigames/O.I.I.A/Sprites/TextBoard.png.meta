@@ -140,7 +140,7 @@ TextureImporter:
         height: 474
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 66, y: 65, z: 65, w: 65}
+      border: {x: 163, y: 157, z: 160, w: 162}
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -161,7 +161,7 @@ TextureImporter:
         height: 472
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 65, y: 65, z: 63, w: 64}
+      border: {x: 161, y: 157, z: 162, w: 160}
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -182,7 +182,7 @@ TextureImporter:
         height: 472
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 65, y: 65, z: 65, w: 64}
+      border: {x: 163, y: 157, z: 160, w: 159}
       outline: []
       physicsShape: []
       tessellationDetail: 0

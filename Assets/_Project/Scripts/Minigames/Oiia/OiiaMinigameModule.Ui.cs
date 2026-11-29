@@ -75,7 +75,7 @@ namespace MiniParty.Minigames.Oiia
         }
 
         /// <summary>
-        /// 현재 티어의 <c>Gauge_L_n</c> · <c>Gauge_R_n</c>만 켜고 채운다. 12글자 가이드와는 별개다.
+        /// 지금 티어 이하 칸은 켜 둔다. 더 높은 칸만 끈다. 채움은 지금 티어만 하고, 그 아래는 가득 둔다.
         /// </summary>
         void FlushFeverGauge(SlotUiBindings ui, ref SlotRuntime sr)
         {
@@ -101,12 +101,14 @@ namespace MiniParty.Minigames.Oiia
                 if (gauge == null)
                     continue;
 
-                bool show = i == tier - 1;
+                bool show = i < tier;
                 if (gauge.gameObject.activeSelf != show)
                     gauge.gameObject.SetActive(show);
 
-                if (show)
-                    gauge.fillAmount = fill;
+                if (!show)
+                    continue;
+
+                gauge.fillAmount = i == tier - 1 ? fill : 1f;
             }
         }
 
