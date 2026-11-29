@@ -92,6 +92,8 @@ namespace MiniParty.Minigames.Oiia
             {
                 PlayPatternStepSfx((steppedPosition - 1) % patternStepSfx.Length);
             }
+
+            PushInputStack(i, buttonId);
         }
 
         void AddLrGaugeOnHit(int slotIndex, OiiaDjPadButtonId buttonId, int tierAtHit)

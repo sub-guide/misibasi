@@ -99,6 +99,10 @@ namespace MiniParty.Minigames.Oiia
             public RectTransform SpotlightRRoot;
             public Image SpotlightRFixture;
             public Image SpotlightRBeam;
+
+            [Header("입력 스택 (0 = 맨 아래)")]
+            public Image[] InputStackLeft;
+            public Image[] InputStackRight;
         }
     }
 }

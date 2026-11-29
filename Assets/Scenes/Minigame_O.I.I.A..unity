@@ -270,6 +270,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: -824155668, guid: 83a24070067242b4ab4b34a7ab85b422, type: 3}
+    - target: {fileID: 3217106927705563338, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -119772721, guid: fdb8b8687515a7e41b0bad3fb267e5b1, type: 3}
     - target: {fileID: 3339117925776300398, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: playerIndex
       value: 2
@@ -334,6 +338,10 @@ PrefabInstance:
       propertyPath: m_Color.r
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6448411358471742542, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -119772721, guid: fdb8b8687515a7e41b0bad3fb267e5b1, type: 3}
     - target: {fileID: 6671861440038489195, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: m_fontAsset
       value: 
@@ -940,6 +948,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 2094686882, guid: 83a24070067242b4ab4b34a7ab85b422, type: 3}
+    - target: {fileID: 3217106927705563338, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1997655134, guid: fdb8b8687515a7e41b0bad3fb267e5b1, type: 3}
     - target: {fileID: 3339117925776300398, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: playerIndex
       value: 3
@@ -988,6 +1000,10 @@ PrefabInstance:
       propertyPath: m_Color.g
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 6448411358471742542, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1997655134, guid: fdb8b8687515a7e41b0bad3fb267e5b1, type: 3}
     - target: {fileID: 6671861440038489195, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: m_fontAsset
       value: 
@@ -1547,6 +1563,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 1094111245, guid: 83a24070067242b4ab4b34a7ab85b422, type: 3}
+    - target: {fileID: 3217106927705563338, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1338689343, guid: fdb8b8687515a7e41b0bad3fb267e5b1, type: 3}
     - target: {fileID: 3339117925776300398, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: playerIndex
       value: 1
@@ -1603,6 +1623,10 @@ PrefabInstance:
       propertyPath: m_Color.r
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6448411358471742542, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1338689343, guid: fdb8b8687515a7e41b0bad3fb267e5b1, type: 3}
     - target: {fileID: 6671861440038489195, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: m_fontAsset
       value: 
@@ -2055,6 +2079,15 @@ MonoBehaviour:
   crowdRiseSeconds: 0.35
   crowdShakeAmplitude: 10
   crowdShakeFrequency: 3
+  inputStackUp: {fileID: -323655808, guid: 9a3c38fc9b76ad246a4cec629c7f74ed, type: 3}
+  inputStackDown: {fileID: -1099187052, guid: 94c884f07b5230f42bb3d64c26177db6, type: 3}
+  inputStackLeft: {fileID: 210836863, guid: c8162835c4484fd4b950096768cb5895, type: 3}
+  inputStackRight: {fileID: 1160667564, guid: df37aa57ea3934444ae2869364384933, type: 3}
+  inputStackA: {fileID: 21300000, guid: d0cb121d32004c6478afde1daf122642, type: 3}
+  inputStackB: {fileID: 21300000, guid: 622188cae108dac45b48c4b3a7505b5f, type: 3}
+  inputStackX: {fileID: 21300000, guid: 6d2bf99d29625f94fa3fe924fb7089e5, type: 3}
+  inputStackY: {fileID: 21300000, guid: 4c82a2c818ecf5b47abcc6714f61eeee, type: 3}
+  inputStackRiseSeconds: 0.08
   oiiaLHighlightedBlack: {fileID: 21300000, guid: d8072eadcce37f343a6268ef3b047c04, type: 3}
   oiiaRHighlightedBlack: {fileID: 21300000, guid: 54719b7b6f37ac14a8381b9e4ccf52dc, type: 3}
   oiiaLrWhiteIconColorOnlyWhenHighlighted: 1

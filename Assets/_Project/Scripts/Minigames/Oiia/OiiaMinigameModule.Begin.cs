@@ -63,6 +63,7 @@ namespace MiniParty.Minigames.Oiia
             ResetSpeakersAtBegin(i);
             ResetCrowdAtBegin(i);
             ResetScorePopups(i);
+            ResetInputStacks(i);
         }
 
         static void ClearDjPadHighlights(SlotUiBindings b) =>

@@ -51,6 +51,7 @@ namespace MiniParty.Minigames.Oiia
                 TickSpeakers(i);
                 TickCrowd(i);
                 TickScorePopups(i);
+                TickInputStacks(i);
                 FlushUi(i);
             });
 

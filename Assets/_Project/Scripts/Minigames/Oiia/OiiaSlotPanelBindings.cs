@@ -58,6 +58,10 @@ namespace MiniParty.Minigames.Oiia
         public Image SpotlightRFixture;
         public Image SpotlightRBeam;
 
+        [Header("입력 스택 (Icon_0 = 맨 아래)")]
+        public Image[] InputStackLeft;
+        public Image[] InputStackRight;
+
         public OiiaMinigameModule.SlotUiBindings ToSlotUiBindings()
         {
             return new()
@@ -86,6 +90,8 @@ namespace MiniParty.Minigames.Oiia
                 SpotlightRRoot = SpotlightRRoot,
                 SpotlightRFixture = SpotlightRFixture,
                 SpotlightRBeam = SpotlightRBeam,
+                InputStackLeft = InputStackLeft,
+                InputStackRight = InputStackRight,
             };
         }
 
