@@ -24,7 +24,6 @@ namespace MiniParty.Minigames.Oiia
             ForEachSlot(ResetSlotAtBegin);
             ForEachSlot(ApplySlotChrome);
             ResetAllCatAnimatorsToIdle();
-            ResetAllSlotUiShake();
 
             StopTierBgm();
             StopFeverScreamAudio();

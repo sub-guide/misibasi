@@ -19,8 +19,6 @@ namespace MiniParty.Minigames.Oiia
 
         [Header("디제잉 박스 (Rave)")]
         public RectTransform DjBoxRoot;
-        public SnesPlayerFaceButtons DjFaceButtons;
-        public SnesPlayerDpadButtons DjDpadButtons;
         public SnesPlayerShoulderButtons DjShoulderButtons;
         public SnesControllerButtonVisual[] DjPadButtons;
 
@@ -68,8 +66,6 @@ namespace MiniParty.Minigames.Oiia
                 SlotPanelBackgroundImage = SlotPanelBackgroundImage,
                 WaitingText = WaitingText,
                 DjBoxRoot = DjBoxRoot,
-                DjFaceButtons = DjFaceButtons,
-                DjDpadButtons = DjDpadButtons,
                 DjShoulderButtons = DjShoulderButtons,
                 DjPadButtons = DjPadButtons,
                 HudScoreText = HudScoreText,
@@ -123,12 +119,6 @@ namespace MiniParty.Minigames.Oiia
 
             DjBoxRoot = djBox as RectTransform;
 
-            if (DjFaceButtons == null)
-                DjFaceButtons = djBox.GetComponentInChildren<SnesPlayerFaceButtons>(true);
-
-            if (DjDpadButtons == null)
-                DjDpadButtons = djBox.GetComponentInChildren<SnesPlayerDpadButtons>(true);
-
             if (DjShoulderButtons == null)
                 DjShoulderButtons = djBox.GetComponentInChildren<SnesPlayerShoulderButtons>(true);
 
@@ -167,7 +157,18 @@ namespace MiniParty.Minigames.Oiia
             var roots = new RectTransform[3];
             for (var tier = 1; tier <= roots.Length; tier++)
             {
-                Transform speaker = djBox.Find(prefix + tier);
+                string name = prefix + tier;
+                Transform speaker = djBox.Find(name);
+                if (speaker == null)
+                {
+                    for (var c = 0; c < djBox.childCount; c++)
+                    {
+                        speaker = djBox.GetChild(c).Find(name);
+                        if (speaker != null)
+                            break;
+                    }
+                }
+
                 roots[tier - 1] = speaker as RectTransform;
             }
 
@@ -277,26 +278,19 @@ namespace MiniParty.Minigames.Oiia
             if (DjPadButtons == null || DjPadButtons.Length != OiiaMinigameModule.DjPadButtonCount)
                 DjPadButtons = new SnesControllerButtonVisual[OiiaMinigameModule.DjPadButtonCount];
 
-            if (DjFaceButtons != null)
+            for (var k = 0; k < DjPadButtons.Length; k++)
             {
-                AssignIfNull(OiiaMinigameModule.OiiaDjPadButtonId.A, DjFaceButtons.ButtonA);
-                AssignIfNull(OiiaMinigameModule.OiiaDjPadButtonId.B, DjFaceButtons.ButtonB);
-                AssignIfNull(OiiaMinigameModule.OiiaDjPadButtonId.X, DjFaceButtons.ButtonX);
-                AssignIfNull(OiiaMinigameModule.OiiaDjPadButtonId.Y, DjFaceButtons.ButtonY);
+                if (k == (int)OiiaMinigameModule.OiiaDjPadButtonId.L ||
+                    k == (int)OiiaMinigameModule.OiiaDjPadButtonId.R)
+                    continue;
+
+                DjPadButtons[k] = null;
             }
 
             if (DjShoulderButtons != null)
             {
                 AssignIfNull(OiiaMinigameModule.OiiaDjPadButtonId.L, DjShoulderButtons.ButtonL);
                 AssignIfNull(OiiaMinigameModule.OiiaDjPadButtonId.R, DjShoulderButtons.ButtonR);
-            }
-
-            if (DjDpadButtons != null)
-            {
-                AssignIfNull(OiiaMinigameModule.OiiaDjPadButtonId.Up, DjDpadButtons.ButtonUp);
-                AssignIfNull(OiiaMinigameModule.OiiaDjPadButtonId.Down, DjDpadButtons.ButtonDown);
-                AssignIfNull(OiiaMinigameModule.OiiaDjPadButtonId.Left, DjDpadButtons.ButtonLeft);
-                AssignIfNull(OiiaMinigameModule.OiiaDjPadButtonId.Right, DjDpadButtons.ButtonRight);
             }
         }
 

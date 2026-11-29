@@ -46,7 +46,6 @@ namespace MiniParty.Minigames.Oiia
                 }
 
                 UpdateCatAnimationMode(i);
-                UpdateSlotUiShake(i);
                 TickSpotlight(i);
                 TickStageBackground(i);
                 TickSpeakers(i);

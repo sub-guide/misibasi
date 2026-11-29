@@ -59,8 +59,6 @@ namespace MiniParty.Minigames.Oiia
 
             [Header("디제잉 박스 (Rave)")]
             public RectTransform DjBoxRoot;
-            public SnesPlayerFaceButtons DjFaceButtons;
-            public SnesPlayerDpadButtons DjDpadButtons;
             public SnesPlayerShoulderButtons DjShoulderButtons;
 
             [Tooltip("길이 10. 인덱스 = OiiaDjPadButtonId.")]

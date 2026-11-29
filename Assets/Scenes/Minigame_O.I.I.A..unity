@@ -481,7 +481,7 @@ GameObject:
   - component: {fileID: 664720838}
   - component: {fileID: 664720837}
   m_Layer: 5
-  m_Name: Panel_O.I.I.A._4Way
+  m_Name: SlotPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1200,8 +1200,6 @@ MonoBehaviour:
   oiiaLHighlightedBlack: {fileID: 21300000, guid: d8072eadcce37f343a6268ef3b047c04, type: 3}
   oiiaRHighlightedBlack: {fileID: 21300000, guid: 54719b7b6f37ac14a8381b9e4ccf52dc, type: 3}
   oiiaLrWhiteIconColorOnlyWhenHighlighted: 1
-  oiiaDjPadDimUnpressed: 1
-  oiiaDjPadUnpressedBrightness: 100
   exitScreenFader: {fileID: 1182976394}
   sessionEndHoldSeconds: 0.35
   exitFadeOutSeconds: 1
@@ -1293,27 +1291,6 @@ MonoBehaviour:
   mainRoundDurationSeconds: 26
   tier1DurationSeconds: 6.5
   bgmStartTimeSeconds: 27
-  uiShakeTier1:
-    Amplitude: 0
-    Duration: 0
-    Frequency: 0
-  uiShakeTier2:
-    Amplitude: 8
-    Duration: 1
-    Frequency: 5
-  uiShakeTier3:
-    Amplitude: 20
-    Duration: 0.25
-    Frequency: 64
-  uiShakeIdleTier1:
-    Amplitude: 0
-    Frequency: 0
-  uiShakeIdleTier2:
-    Amplitude: 10
-    Frequency: 1
-  uiShakeIdleTier3:
-    Amplitude: 8
-    Frequency: 32
 --- !u!82 &2068533488
 AudioSource:
   m_ObjectHideFlags: 0

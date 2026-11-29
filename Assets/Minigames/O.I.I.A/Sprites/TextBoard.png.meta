@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: dc12379e2f8108c45bcd27769a419d6c
+guid: b746d30f31b682347aa886c0e4d27bd2
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -43,7 +43,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -108,7 +108,91 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: TextBoard_red
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 536
+        width: 488
+        height: 474
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 162, y: 157, z: 162, w: 162}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f940a014988a9914e9f5876661c46cc9
+      internalID: 1562900810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TextBoard_blue
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 536
+        width: 489
+        height: 474
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 66, y: 65, z: 65, w: 65}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb677240bf2530143a748d03b5b16b93
+      internalID: 572373129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TextBoard_green
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 24
+        width: 488
+        height: 472
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 65, y: 65, z: 63, w: 64}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df84cd1f87d03124fbb6a62b8664bb02
+      internalID: 1884461826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TextBoard_yellow
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 24
+        width: 489
+        height: 472
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 65, y: 65, z: 65, w: 64}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50962a7e6b7a0aa418af094ff0bf7b4c
+      internalID: -762428531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -119,7 +203,11 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      TextBoard_blue: 572373129
+      TextBoard_green: 1884461826
+      TextBoard_red: 1562900810
+      TextBoard_yellow: -762428531
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

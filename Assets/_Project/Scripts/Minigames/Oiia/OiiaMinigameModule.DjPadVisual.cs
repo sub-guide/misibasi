@@ -17,19 +17,10 @@ namespace MiniParty.Minigames.Oiia
         [FormerlySerializedAs("oiiaLrForceWhiteIconColor")]
         [SerializeField] bool oiiaLrWhiteIconColorOnlyWhenHighlighted = true;
 
-        [Header("OIIA ABXY Unpressed 명도 (이 미니게임만)")]
-        [Tooltip("OIIA DjBox A/B/X/Y Idle(Unpressed)에만 명도 적용. L/R·D-Pad·다른 씬에는 영향 없음.")]
-        [SerializeField] bool oiiaDjPadDimUnpressed = true;
-
-        [Tooltip("ABXY Unpressed RGB 명도(0~255).")]
-        [SerializeField] [Range(0, 255)] int oiiaDjPadUnpressedBrightness = 100;
-
         void ApplyOiiaLrDjBoxVisualOverrides(SlotUiBindings b)
         {
             if (b?.DjPadButtons == null)
                 return;
-
-            ApplyOiiaFaceUnpressedBrightness(b);
 
             ConfigureOiiaShoulderVisual(
                 b.DjPadButtons[(int)OiiaDjPadButtonId.L],
@@ -38,24 +29,6 @@ namespace MiniParty.Minigames.Oiia
             ConfigureOiiaShoulderVisual(
                 b.DjPadButtons[(int)OiiaDjPadButtonId.R],
                 oiiaRHighlightedBlack);
-        }
-
-        void ApplyOiiaFaceUnpressedBrightness(SlotUiBindings b)
-        {
-            ConfigureOiiaUnpressedBrightness(b.DjPadButtons[(int)OiiaDjPadButtonId.A]);
-            ConfigureOiiaUnpressedBrightness(b.DjPadButtons[(int)OiiaDjPadButtonId.B]);
-            ConfigureOiiaUnpressedBrightness(b.DjPadButtons[(int)OiiaDjPadButtonId.X]);
-            ConfigureOiiaUnpressedBrightness(b.DjPadButtons[(int)OiiaDjPadButtonId.Y]);
-        }
-
-        void ConfigureOiiaUnpressedBrightness(SnesControllerButtonVisual visual)
-        {
-            if (visual == null)
-                return;
-
-            visual.ConfigureUnpressedBrightness(
-                oiiaDjPadDimUnpressed,
-                oiiaDjPadUnpressedBrightness);
         }
 
         void ConfigureOiiaShoulderVisual(SnesControllerButtonVisual visual, Sprite highlightedBlack)

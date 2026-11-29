@@ -75,7 +75,6 @@ namespace MiniParty.Minigames.Oiia
 
             PlayScorePopup(i, tierAtHit);
 
-            TriggerSlotUiShakeOnCorrect(i, ref sr);
             if (PlayerTier(i) < PlayerTierMax)
                 PlayCatSingleCycleIfIdle(i);
 
@@ -112,12 +111,6 @@ namespace MiniParty.Minigames.Oiia
 
         void SyncDjPadPlayerIndices(int slotIndex, SlotUiBindings b)
         {
-            if (b.DjFaceButtons != null)
-                b.DjFaceButtons.SetPlayerIndex(slotIndex);
-
-            if (b.DjDpadButtons != null)
-                b.DjDpadButtons.SetPlayerIndex(slotIndex);
-
             if (b.DjShoulderButtons != null)
                 b.DjShoulderButtons.SetPlayerIndex(slotIndex);
         }

@@ -133,8 +133,6 @@ namespace MiniParty.Minigames.Oiia
             public Vector2 Home;
             public float Progress;
             public bool Captured;
-            public float ShakePhaseX;
-            public float ShakePhaseY;
         }
 
         /// <summary>0~2 왼쪽, 3~5 오른쪽. Progress 0은 슬롯 밖, 1은 제자리.</summary>
@@ -229,8 +227,6 @@ namespace MiniParty.Minigames.Oiia
                 slide.Home = speaker.anchoredPosition;
                 slide.Captured = true;
                 slide.Progress = 0f;
-                slide.ShakePhaseX = Random.Range(0f, 1000f);
-                slide.ShakePhaseY = Random.Range(0f, 1000f);
                 _speakerSlides[slot, index] = slide;
             }
         }
@@ -283,42 +279,11 @@ namespace MiniParty.Minigames.Oiia
             Vector2 outside = slide.Home + new Vector2(sign * Mathf.Max(0f, speakerSlideDistance), 0f);
             Vector2 pos = Vector2.Lerp(outside, slide.Home, eased);
 
-            if (progress > 0f)
-                pos += SpeakerShakeOffset(slot, slide);
-
             speaker.anchoredPosition = pos;
 
             bool show = progress > 0.001f;
             if (speaker.gameObject.activeSelf != show)
                 speaker.gameObject.SetActive(show);
-        }
-
-        Vector2 SpeakerShakeOffset(int slot, SpeakerSlideState slide)
-        {
-            if (!_tier2Active || !_aliveMask[slot])
-                return Vector2.zero;
-
-            Vector2 offset = Vector2.zero;
-            UiShakeIdleTierSettings idle = GetUiShakeIdleTierSettings(slot);
-            float idleAmp = Mathf.Max(0f, idle.Amplitude);
-            if (idleAmp > 0f)
-            {
-                float idleTime = Time.unscaledTime * Mathf.Max(1f, idle.Frequency);
-                offset.x += (Mathf.PerlinNoise(slide.ShakePhaseX, idleTime) - 0.5f) * 2f * idleAmp;
-                offset.y += (Mathf.PerlinNoise(slide.ShakePhaseY, idleTime + 2.7f) - 0.5f) * 2f * idleAmp;
-            }
-
-            if (_uiShakeRemaining[slot] > 0f)
-            {
-                float dur = Mathf.Max(0.0001f, _uiShakeActiveDuration[slot]);
-                float decay = Mathf.Clamp01(_uiShakeRemaining[slot] / dur);
-                float hitAmp = _uiShakeIntensity[slot] * decay;
-                float hitTime = Time.unscaledTime * Mathf.Max(1f, _uiShakeActiveFrequency[slot]);
-                offset.x += (Mathf.PerlinNoise(slide.ShakePhaseX + 10f, hitTime) - 0.5f) * 2f * hitAmp;
-                offset.y += (Mathf.PerlinNoise(slide.ShakePhaseY + 10f, hitTime + 4.1f) - 0.5f) * 2f * hitAmp;
-            }
-
-            return offset;
         }
 
         void CaptureSpeakerWoofers(int i, int tier)
