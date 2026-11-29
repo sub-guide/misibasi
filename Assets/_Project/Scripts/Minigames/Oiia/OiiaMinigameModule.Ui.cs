@@ -35,6 +35,7 @@ namespace MiniParty.Minigames.Oiia
             FlushHudScore(ui, ref sr);
             FlushComboHud(ui, ref sr);
             FlushFeverGauge(ui, ref sr);
+            FlushLrGauge(ui, ref sr);
         }
 
         static void FlushHudScore(SlotUiBindings ui, ref SlotRuntime sr)
@@ -109,6 +110,15 @@ namespace MiniParty.Minigames.Oiia
 
                 gauge.fillAmount = i == tier - 1 ? fill : 1f;
             }
+        }
+
+        static void FlushLrGauge(SlotUiBindings ui, ref SlotRuntime sr)
+        {
+            if (ui.LrGaugeL != null)
+                ui.LrGaugeL.fillAmount = Mathf.Clamp01(sr.LrGaugeL / LrGaugeMax);
+
+            if (ui.LrGaugeR != null)
+                ui.LrGaugeR.fillAmount = Mathf.Clamp01(sr.LrGaugeR / LrGaugeMax);
         }
 
         void FlushWaitingUi(int i, SlotUiBindings ui)

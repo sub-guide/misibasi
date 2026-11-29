@@ -12,6 +12,9 @@ namespace MiniParty.Minigames.Oiia
         /// <summary>SubPatternGuide 고정 문구. 표시는 대문자 접두만.</summary>
         const string SubPatternLower = "oiiaiooiiiai";
 
+        /// <summary>L/R 보너스 게이지 최대치.</summary>
+        const float LrGaugeMax = 100f;
+
         const float MainRoundMinSeconds = 1f;
     }
 }

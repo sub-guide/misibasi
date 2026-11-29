@@ -37,6 +37,9 @@ namespace MiniParty.UI.ControllerButtons
         [Header("2D (무애니)")]
         [SerializeField] bool instantHoldVisual;
 
+        bool _allowHeldSyncL = true;
+        bool _allowHeldSyncR = true;
+
         public int PlayerIndex => playerIndex;
 
         public SnesControllerButtonVisual ButtonL => buttonL;
@@ -69,11 +72,23 @@ namespace MiniParty.UI.ControllerButtons
                 _ => null
             };
 
+        public void SetHeldSyncAllowed(bool allowL, bool allowR)
+        {
+            _allowHeldSyncL = allowL;
+            _allowHeldSyncR = allowR;
+
+            if (!_allowHeldSyncL)
+                ApplyHeld(buttonL, false);
+
+            if (!_allowHeldSyncR)
+                ApplyHeld(buttonR, false);
+        }
+
         public void TickHeldFromPad()
         {
             Joystick pad = SlotGamepad.Get(playerIndex);
-            ApplyHeld(buttonL, IsShoulderHeld(playerIndex, pad, SnesShoulderButtonId.L));
-            ApplyHeld(buttonR, IsShoulderHeld(playerIndex, pad, SnesShoulderButtonId.R));
+            ApplyHeld(buttonL, _allowHeldSyncL && IsShoulderHeld(playerIndex, pad, SnesShoulderButtonId.L));
+            ApplyHeld(buttonR, _allowHeldSyncR && IsShoulderHeld(playerIndex, pad, SnesShoulderButtonId.R));
         }
 
         public void SetHighlighted(SnesShoulderButtonId id, bool highlighted)

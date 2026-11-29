@@ -43,6 +43,8 @@ namespace MiniParty.Minigames.Oiia
             sr.ScoreSum = 0;
             sr.Combo = 0;
             sr.SubPatternMatched = 0;
+            sr.LrGaugeL = 0f;
+            sr.LrGaugeR = 0f;
             ResetPlayerTier(ref sr);
 
             if (!TryGetBinding(i, out SlotUiBindings b))
@@ -52,6 +54,8 @@ namespace MiniParty.Minigames.Oiia
                 b.WaitingText.gameObject.SetActive(IsSlotEmptyForUi(i));
 
             SyncDjPadPlayerIndices(i, b);
+            if (b.DjShoulderButtons != null)
+                b.DjShoulderButtons.SetHeldSyncAllowed(false, false);
             ClearDjPadHighlights(b);
             ApplyOiiaLrDjBoxVisualOverrides(b);
             ResetSpotlightAtBegin(i);

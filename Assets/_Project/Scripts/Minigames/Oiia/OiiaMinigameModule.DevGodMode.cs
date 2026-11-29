@@ -27,11 +27,8 @@ namespace MiniParty.Minigames.Oiia
 
             _devGodModeEnabled = !_devGodModeEnabled;
 
-            if (_devGodModeEnabled && _tier2Active && _aliveMask[0] && _slots != null)
-                ActivateAllDjTargets(0);
-
             Debug.Log(
-                $"[OiiaMinigameModule] Dev God Mode (1P: all buttons highlighted, any key = hit, timer paused): " +
+                $"[OiiaMinigameModule] Dev God Mode (timer & tier gauge drain paused): " +
                 $"{(_devGodModeEnabled ? "ON" : "OFF")}",
                 this);
 #endif
@@ -43,17 +40,6 @@ namespace MiniParty.Minigames.Oiia
                 return true;
 
             return UnityEngine.Input.GetKeyDown(KeyCode.Backspace);
-        }
-
-        void ActivateAllDjTargets(int slotIndex)
-        {
-            ref SlotRuntime sr = ref _slots[slotIndex];
-            EnsureDjActiveArray(ref sr);
-
-            for (var k = 0; k < DjPadButtonCount; k++)
-                sr.DjActive[k] = true;
-
-            ApplyDjPadHighlights(slotIndex);
         }
     }
 }

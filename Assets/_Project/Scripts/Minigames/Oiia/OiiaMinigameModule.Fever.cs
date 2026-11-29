@@ -21,6 +21,12 @@ namespace MiniParty.Minigames.Oiia
 
             [Tooltip("이 티어에서 연타 입력 1회 점수. 그 입력으로 티어가 올라도 누르기 전 티어 점수를 준다.")]
             [Min(0)] public int HitScore;
+
+            [Tooltip("이 티어에서 십자키(L) / ABXY(R) 입력 1회당 L/R 보너스 게이지 증가량.")]
+            [Min(0f)] public float LrGaugePerHit;
+
+            [Tooltip("이 티어에서 L 또는 R 게이지 100 발동 시 부여하는 추가 점수.")]
+            [Min(0)] public int LrBonusScore;
         }
 
         [Header("플레이어 티어")]
@@ -29,7 +35,9 @@ namespace MiniParty.Minigames.Oiia
             GaugeMax = 100f,
             GaugePerHit = 8f,
             GaugeDrainPerSecond = 20f,
-            HitScore = 100
+            HitScore = 100,
+            LrGaugePerHit = 10f,
+            LrBonusScore = 500
         };
 
         [SerializeField] PlayerTierTuning playerTier2 = new PlayerTierTuning
@@ -37,7 +45,9 @@ namespace MiniParty.Minigames.Oiia
             GaugeMax = 100f,
             GaugePerHit = 8f,
             GaugeDrainPerSecond = 20f,
-            HitScore = 100
+            HitScore = 100,
+            LrGaugePerHit = 15f,
+            LrBonusScore = 1000
         };
 
         [SerializeField] PlayerTierTuning playerTier3 = new PlayerTierTuning
@@ -45,7 +55,9 @@ namespace MiniParty.Minigames.Oiia
             GaugeMax = 100f,
             GaugePerHit = 8f,
             GaugeDrainPerSecond = 20f,
-            HitScore = 100
+            HitScore = 100,
+            LrGaugePerHit = 20f,
+            LrBonusScore = 1500
         };
 
         int PlayerTier(int slotIndex)
@@ -83,6 +95,10 @@ namespace MiniParty.Minigames.Oiia
         float GaugeMaxForTier(int tier) => Mathf.Max(1f, TuningForTier(tier).GaugeMax);
 
         int HitScoreForTier(int tier) => Mathf.Max(0, TuningForTier(tier).HitScore);
+
+        float LrGaugePerHitForTier(int tier) => Mathf.Max(0f, TuningForTier(tier).LrGaugePerHit);
+
+        int LrBonusScoreForTier(int tier) => Mathf.Max(0, TuningForTier(tier).LrBonusScore);
 
         void ResetPlayerTier(ref SlotRuntime sr)
         {
@@ -166,12 +182,7 @@ namespace MiniParty.Minigames.Oiia
 
             _tier2Active = true;
 
-            for (var i = 0; i < SlotCount; i++)
-            {
-                if (_aliveMask[i])
-                    ActivateAllDjTargets(i);
-            }
-
+            ForEachSlot(ApplyDjPadHighlights);
             ForEachSlot(ApplySlotChrome);
             ForEachSlot(i =>
             {

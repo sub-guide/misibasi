@@ -266,6 +266,10 @@ PrefabInstance:
       propertyPath: m_hasFontAssetChanged
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2904565835685660447, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -824155668, guid: 83a24070067242b4ab4b34a7ab85b422, type: 3}
     - target: {fileID: 3339117925776300398, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: playerIndex
       value: 2
@@ -314,6 +318,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 1884461826, guid: b746d30f31b682347aa886c0e4d27bd2, type: 3}
+    - target: {fileID: 6366302590078803873, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -824155668, guid: 83a24070067242b4ab4b34a7ab85b422, type: 3}
     - target: {fileID: 6431158805559350534, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: m_Color.b
       value: 0
@@ -928,6 +936,10 @@ PrefabInstance:
       propertyPath: m_hasFontAssetChanged
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2904565835685660447, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 2094686882, guid: 83a24070067242b4ab4b34a7ab85b422, type: 3}
     - target: {fileID: 3339117925776300398, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: playerIndex
       value: 3
@@ -968,6 +980,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: -762428531, guid: b746d30f31b682347aa886c0e4d27bd2, type: 3}
+    - target: {fileID: 6366302590078803873, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 2094686882, guid: 83a24070067242b4ab4b34a7ab85b422, type: 3}
     - target: {fileID: 6431158805559350534, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: m_Color.g
       value: 1
@@ -1527,6 +1543,10 @@ PrefabInstance:
       propertyPath: m_hasFontAssetChanged
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2904565835685660447, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1094111245, guid: 83a24070067242b4ab4b34a7ab85b422, type: 3}
     - target: {fileID: 3339117925776300398, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: playerIndex
       value: 1
@@ -1571,6 +1591,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 572373129, guid: b746d30f31b682347aa886c0e4d27bd2, type: 3}
+    - target: {fileID: 6366302590078803873, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1094111245, guid: 83a24070067242b4ab4b34a7ab85b422, type: 3}
     - target: {fileID: 6431158805559350534, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: m_Color.b
       value: 1
@@ -2043,16 +2067,22 @@ MonoBehaviour:
     GaugePerHit: 50
     GaugeDrainPerSecond: 100
     HitScore: 100
+    LrGaugePerHit: 10
+    LrBonusScore: 1000
   playerTier2:
     GaugeMax: 1000
     GaugePerHit: 50
     GaugeDrainPerSecond: 500
     HitScore: 200
+    LrGaugePerHit: 15
+    LrBonusScore: 2000
   playerTier3:
     GaugeMax: 1000
     GaugePerHit: 50
-    GaugeDrainPerSecond: 1000
+    GaugeDrainPerSecond: 800
     HitScore: 500
+    LrGaugePerHit: 20
+    LrBonusScore: 5000
   feverScreamClip: {fileID: 8300000, guid: 1ed6a4c8e5b14364ca3ab6d17ca8e570, type: 3}
   feverScreamSource: {fileID: 0}
   feverChantLayerCount: 12

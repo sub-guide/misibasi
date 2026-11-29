@@ -307,7 +307,7 @@
 - **플레이어 데이터**는 **플레이어 번호(0~3 = 1P~4P)** 에 귀속. 슬롯 UI는 게임마다 다름(OIIA만 세로 4분할).
 - **입력**: 운영자 `OperatorInputService`(키보드 ↑↓·Enter) · 게임 중 점수 `OperatorScoreGrantInput`(숫자 1~4, 성공 1회분) · 플레이어 `SlotGamepad` → `Joystick.all[i]` · 개발 `DeveloperKeyboardGamepadDebug`(`Ctrl` 토글 1P).
 - **부스 USB 버튼**은 반드시 `BoothUsbGamepadLayout` 상수·`03_Booth_USB_Controller_매핑.md` 를 거침.  
-  OIIA: SNES **10키**(Face A/B/Y · X=Trigger · L/R · 스틱 4방향) 전부 정답 연타 (`05_OIIA.md` §5).
+  OIIA: SNES **십자키·ABXY 8키** 정답 연타(각각 L/R 게이지 충전) · **L/R**은 게이지 100일 때 추가점수 발동 (`05_OIIA.md` §5).
 - **연습 → 본게임** 경로는 구현된 미니게임에 없다. 메인 Enter → 바로 본게임 (`05_Pigeon.md` · `05_Rhythm_Button_Challenge.md` · `05_OIIA.md` · `05_Coffin_Dance.md`). HP는 **Result 씬에서만** −1.
 
 **주요 씬** (Build Settings·Inspector 문자열 = 파일명과 동일):
@@ -315,7 +315,7 @@
 | 씬 | 상태 (한 줄) |
 |----|----------------|
 | `MainMenu` | 로비·카탈로그·시작 |
-| `Minigame_O.I.I.A.` | 개인 티어 · 게이지 · 스피커 등장 · 점수 이펙트 · 흔들림 제외 **Play 확인**(2026-11-17) |
+| `Minigame_O.I.I.A.` | 개인 티어 · L/R 게이지·보너스 · 스피커 · 점수 이펙트 · 흔들림 제외 **Play 확인**(2026-11-29) |
 | `Minigame_RhythmButtonChallenge` | **1차 완료** · 1P Play 확인 · 유지보수 |
 | `Minigame_CoffinDance` | 시소·어깨 스냅 **Play 검증** · FailFloor·`FailSprite`(2026-11-01) · 바깥 사이드·BGM·쇼케이스(2026-11-02) · 박자·Fail SFX·Fail 카메라·재입장(2026-11-03) · **빌드업·Focus·Phase·제한시간·Fail 점수 정지**(2026-11-04) **Play 확인** |
 | `Minigame_Pigeon` | 비둘기야 먹자. **1P Play 확인**. HP 1인 skip · 2인+ 하위 50% |
@@ -352,7 +352,7 @@
 
 ### 지금 포커스
 
-1. **OIIA** — 미사용 정리 · L/R만 `DjShoulderButtons`. **Play 확인**(2026-11-29)
+1. **OIIA** — L/R 게이지·보너스 시스템 **Play 확인**(2026-11-29) · 손맛·연출 후속은 필요 시
 2. **Pigeon** — 2~4P 하위 50% HP 규칙 Play 확인 대기
 
 ### 열린 결정 / 보류

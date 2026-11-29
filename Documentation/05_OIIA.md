@@ -1,29 +1,30 @@
 # 05_OIIA
 
 > 문서 기준일: 코드·씬 파일 직접 분석 (추측 없음). **에디터 조작 가이드·플레이 검증 체크리스트는 본 문서에 두지 않는다** (`Project_Master_Context.md` §2·§3). 검증 타임라인은 `02_개발_진행_일지.md`.  
-> **갱신**: 2026-11-29 — `DjPadButtons` 10칸 제거. L/R Highlight는 `DjShoulderButtons.ButtonL/ButtonR`.
+> **갱신**: 2026-11-29 — L/R 게이지·보너스 시스템 추가 (십자키→L게이지, ABXY→R게이지, 각 100 도달 시 강조·발동, 기존 L/R 일반 점수 제거).
 
 ---
 
 ## 0. 현재 상태
 
-> **상태**: 개인 티어, 게이지·스피커·점수 이펙트. 슬롯 Inspector 연결. L/R Highlight만 `DjShoulderButtons`. 미사용 정리·`DjPadButtons` 제거 **Play 확인**(2026-11-29).
+> **상태**: 개인 티어, 게이지·스피커·점수 이펙트, **L/R 게이지·보너스 시스템** **Play 확인**(2026-11-29).
 
 ### 한 줄 요약
 
-4명이 세로 4분할 슬롯에서 SNES **10키**를 연타한다. 빌드업은 우주 배경만 있고 입력이 없다. 연타가 시작되면 슬롯마다 게이지로 개인 티어 1·2·3이 오르내린다. 입력마다 `oiiaiooiiiai`가 진행되고 12글자마다 보너스가 붙는다. 화면 게이지는 그 패턴이 아니라 티어 게이지다.
+4명이 세로 4분할 슬롯에서 SNES **십자키·ABXY 8키**를 연타한다. 빌드업은 우주 배경만 있고 입력이 없다. 연타가 시작되면 슬롯마다 게이지로 개인 티어 1·2·3이 오르내린다. 십자키 입력마다 L게이지, ABXY 입력마다 R게이지가 티어별 수치만큼 차며, 각각 **100**에 도달하면 해당 L/R 버튼이 강조되고 누를 때 티어별 추가점수를 얻고 게이지가 초기화된다. 입력마다 `oiiaiooiiiai`가 진행되고 12글자마다 보너스가 붙는다.
 
 | 항목 | 값 |
 |------|-----|
 | 빌드업 | 씬 `tier1DurationSeconds` **6.5** (코드 기본 5). `Bg_2`만. 입력·Highlight·고양이·관중·빔·Scream·흔들림 없음. 개인 티어는 1, 게이지 0, 감소 없음 |
-| 연타 | `mainRoundDurationSeconds`. 씬 **26**. L/R Highlight · 10키 전부 정답. 티어는 슬롯마다 따로 |
+| 연타 | `mainRoundDurationSeconds`. 씬 **26**. 십자키·ABXY 8키 정답. L/R은 게이지 100일 때만 추가점수 발동. 티어·L/R 게이지는 슬롯마다 따로 |
 | 게이지 | 티어별 `playerTier1/2/3`. 기본 최대 **100** · 입력 **+8** · 초당 **20** 감소. 그 티어 최대를 넘긴 양만 다음 티어로 이월. 0이면 한 단계 하락 후 **아래 티어** 최대에서 다시 감소. 3도 하락. 1에서 0이면 1에 머무름. 하락으로 채운 최대는 승급이 아님. 화면은 지금 티어 이하 칸을 켜 두고, 더 높은 칸만 끈다. 채움은 지금 티어만 `Gauge / GaugeMax`. 그 아래는 가득 |
+| L/R 게이지 | 최대 **100**(`LrGaugeMax`). 십자키 입력→L게이지, ABXY 입력→R게이지에 누르기 전 티어 `LrGaugePerHit`만큼 충전(코드 기본 **10/15/20**). 100 도달 시 더 증가하지 않고 해당 L/R 버튼 강조. 시간 감소·티어 하락 초기화 없음. 100 상태에서 해당 L/R 입력 시 현재 티어 `LrBonusScore`(코드 기본 **500/1000/1500**)만 추가하고 게이지 0 초기화 + 버튼 펄스 재생(콤보·티어 게이지·패턴 미진행). 100 미만이면 로직·시각 눌림 모두 무반응 |
 | 개인 티어 1 | `BG_1`. `Bg_2`·`Bg_3` 끔. 빔·관중·Scream 없음. 입력마다 `SpinOnce` |
 | 개인 티어 2 | `Bg_2`. 빔·관중·Scream 없음. `SpinOnce`. 스피커는 티어 2 수치. 본체는 슬라이드만 |
 | 개인 티어 3 | `Bg_3`. 네온 Beam · 관중 상승·Perlin · Scream · `SpinLoop`. 스피커는 티어 3 수치. 0이면 티어 2로 내려가고 관중은 즉시 숨김 |
 | BGM | 라운드 시작과 함께 `mainBgmClip` 루프. 씬 `bgmStartTimeSeconds` **27** (코드 기본 0). 한 바퀴 뒤 곡의 처음으로 복귀 |
-| 입력 | 10키 아무거나. 한 프레임에 여러 키가 눌려도 **1회** |
-| 점수 | 누르기 전 티어의 `HitScore`. 세 티어 기본 **100**. 12글자 완성 추가 +500은 티어와 무관. 그 입력으로 티어가 올라도 점수는 누르기 전 티어. 운영자 점수는 현재 티어 `HitScore`만. 게이지·패턴은 올리지 않음 |
+| 입력 | 십자키·ABXY 8키는 연타 정답(한 프레임 첫 1키). L/R은 일반 연타 제외, 각 게이지 100일 때만 독립 판정(같은 프레임 동시 입력 허용) |
+| 점수 | 일반 연타: 누르기 전 티어 `HitScore`(기본 100). 12글자 완성 추가 +500(티어 무관). L/R 100 발동: 현재 티어 `LrBonusScore`(기본 500/1000/1500). 운영자 점수는 현재 티어 `HitScore`만. 게이지·패턴은 올리지 않음 |
 | Dev God | Backspace. `_roundElapsed`·연타 타이머·게이지 감소가 멈춤. 입력 게이지 증가는 유지. BGM은 계속 |
 
 `Fever*` 코드 이름은 게이지·Scream·떼창에 남아 있다. `IsFeverActive`는 개인 티어 3이다. 화면의 피버 모드 글자는 없다.
@@ -91,6 +92,7 @@ BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시
 | `HudScoreText` | `ElectricBoards/Score/Score_Text`. 자식 `T1`~`T3` 각 4개는 입력 점수 이펙트 |
 | `HudComboText` | `ElectricBoards/Combo/Combo_Text`. `{n}<size=55%> COMBO</size>`. 0이면 숨김 |
 | `TierGaugeLeft[3]` · `TierGaugeRight[3]` | `Guage/Gauge_L/GaugeFill_L_1~3` · `Guage/Gauge_R/GaugeFill_R_1~3`. 지금 티어 이하 칸은 켜 둔다. 더 높은 칸만 끈다. 채움은 지금 티어만 `Gauge / GaugeMax`. 그 아래는 1 |
+| `LrGaugeL` · `LrGaugeR` | L/R 보너스 게이지 `Filled Image`(선택 연결). `LrGaugeL/R / 100`으로 `fillAmount` 갱신 |
 | `SubPatternGuideText` | `ElectricBoards/Pattern/Pattern_Text`. 맞춘 접두만 대문자 |
 | `SpeakerLeft[3]` · `SpeakerRight[3]` | `Spekers/SpeakerL_1~3` · `SpeakerR_1~3`. 티어 n까지 켜짐 |
 | `StageScreenRoot` | `Background` |
@@ -111,7 +113,9 @@ BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시
 
 | 입력 | 동작 |
 |------|------|
-| 연타의 10키 | 전부 정답. 같은 프레임은 첫 키 1회. 게이지는 그 티어 `GaugePerHit` |
+| 연타의 십자키 4키 | 정답 연타(한 프레임 첫 1키). 개인 티어 게이지(`GaugePerHit`) + L게이지(`LrGaugePerHit`, 상한 100) 충전 |
+| 연타의 ABXY 4키 | 정답 연타(한 프레임 첫 1키). 개인 티어 게이지(`GaugePerHit`) + R게이지(`LrGaugePerHit`, 상한 100) 충전 |
+| 연타의 L / R | 각 게이지 100일 때만 발동: 현재 티어 `LrBonusScore` 추가 + 해당 게이지 0 초기화 + 버튼 펄스. 100 미만이면 로직·시각 눌림 모두 무시. 일반 연타와 같은 프레임 독립 판정 |
 | 빌드업 | 입력 무시. Highlight 없음. 게이지 감소 없음 |
 | Escape | 세션 종료 |
 | Backspace | Dev God. 에디터·Development 빌드 |
@@ -138,10 +142,11 @@ EMPTY 슬롯은 무시한다.
 
 | 이벤트 | 점수 |
 |--------|------|
-| 입력 1회 | 누르기 전 티어 `HitScore`. 기본 100. `Score`의 그 티어 글자 1개가 0.2초 동안 y +40, 알파 0으로 꺼짐 |
+| 일반 연타 1회 (십자키·ABXY) | 누르기 전 티어 `HitScore`. 기본 100. `Score`의 그 티어 글자 1개가 0.2초 동안 y +40, 알파 0으로 꺼짐 |
 | 12글자 완성 | 추가 +500 (`PatternCompleteBonusScore`). 티어와 무관. 진행도 0 |
+| L 또는 R 발동 (게이지 100) | 현재 티어 `LrBonusScore`. 코드 기본 500 / 1000 / 1500. 해당 게이지 0 초기화 |
 
-상수: `PatternCompleteBonusScore` 500 · `HpLowScoreThreshold` 8000. 입력 점수는 `playerTier1/2/3.HitScore`.  
+상수: `PatternCompleteBonusScore` 500 · `HpLowScoreThreshold` 8000 · `LrGaugeMax` 100. 입력 점수·게이지·L/R 충전량·L/R 보너스는 `playerTier1/2/3`.  
 본게임 초는 상수가 아니라 Inspector `mainRoundDurationSeconds` (최소 1).
 
 ---
@@ -193,7 +198,7 @@ EMPTY 슬롯은 무시한다.
 | `tier1DurationSeconds` | **6.5** | 5 |
 | `bgmStartTimeSeconds` | **27** | 0 |
 | `mainRoundDurationSeconds` | **26** | **26** |
-| `playerTier1/2/3` | 각 `GaugeMax` **100** · `GaugePerHit` **8** · `GaugeDrainPerSecond` **20** · `HitScore` **100** | 같음 |
+| `playerTier1/2/3` | 각 `GaugeMax` **100** · `GaugePerHit` **8** · `GaugeDrainPerSecond` **20** · `HitScore` **100** (신규 `LrGaugePerHit`·`LrBonusScore`는 씬 저장 전 미기입) | `LrGaugePerHit` **10/15/20** · `LrBonusScore` **500/1000/1500** |
 | `speakerTier3` | 우퍼 스케일 2 · 0.1s · 글자 100 · 비행 200 | 같음. 예전 씬 키 `speakerTier2` |
 | `speakerTier1` | 씬에 없음 | 우퍼 1.2 · 글자 64 · 비행 70 |
 | `speakerTier2` | 씬에 없음 | 우퍼 1.35 · 글자 80 · 비행 95 |
@@ -213,17 +218,21 @@ EMPTY 슬롯은 무시한다.
 ## 11. 데이터 흐름
 
 ```
-Begin → 빌드업 Space · 개인 티어 1 · 게이지 0 · (빌드업 길이 0이면 EnterTier2)
-EnterTier2 → L/R Highlight. 관중·Scream·SpinLoop는 티어 3부터
+Begin → 빌드업 Space · 개인 티어 1 · 게이지 0 · L/R 게이지 0 · L/R 패드 홀드 동기화 차단
+EnterTier2 → 연타 시작. L/R은 각 게이지 100 도달 시에만 Highlight. 관중·Scream·SpinLoop는 티어 3부터
 
-OnDjHit
+OnDjHit (십자키·ABXY 8키만)
   → Combo++ · 누르기 전 티어 HitScore
   → AddPlayerTierGaugeOnHit (그 티어 GaugePerHit, 그 티어 GaugeMax를 넘기면 이월)
+  → AddLrGaugeOnHit (십자키→L게이지, ABXY→R게이지, 누르기 전 티어 LrGaugePerHit, 상한 100, 100 도달 시 Highlight)
   → AdvanceSubPatternOnHit
   → (12글자면 +500, 진행도 0)
   → 티어 1·2면 SpinOnce · Speakers · PlayPatternStepSfx
+TryTriggerLrBonus (L/R 독립 판정)
+  → 해당 게이지 < 100이면 무시
+  → >= 100이면 게이지 0 초기화 · 현재 티어 LrBonusScore 추가 · Highlight 해제 · PlayPressPulse
 TickPlayerTierGauge
-  → 그 티어 초당 감소. 0이면 티어 -1, 게이지 = 아래 티어 GaugeMax. 티어 3을 벗어나면 관중 즉시 숨김
+  → 그 티어 초당 감소. 0이면 티어 -1, 게이지 = 아래 티어 GaugeMax. 티어 3을 벗어나면 관중 즉시 숨김 (L/R 게이지 유지)
 ```
 
 ---

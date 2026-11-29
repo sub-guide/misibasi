@@ -30,6 +30,10 @@ namespace MiniParty.Minigames.Oiia
         public Image[] TierGaugeLeft;
         public Image[] TierGaugeRight;
 
+        [Header("L/R 보너스 게이지 (Filled Image)")]
+        public Image LrGaugeL;
+        public Image LrGaugeR;
+
         [Header("서브 패턴 가이드")]
         public TMP_Text SubPatternGuideText;
 
@@ -66,6 +70,8 @@ namespace MiniParty.Minigames.Oiia
                 HudComboText = HudComboText,
                 TierGaugeLeft = TierGaugeLeft,
                 TierGaugeRight = TierGaugeRight,
+                LrGaugeL = LrGaugeL,
+                LrGaugeR = LrGaugeR,
                 SubPatternGuideText = SubPatternGuideText,
                 SpeakerLeft = SpeakerLeft,
                 SpeakerRight = SpeakerRight,

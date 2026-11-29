@@ -31,9 +31,6 @@ namespace MiniParty.Minigames.Oiia
             public int ScoreSum;
             public int Combo;
 
-            /// <summary>길이 <see cref="DjPadButtonCount"/>. true = Highlight.</summary>
-            public bool[] DjActive;
-
             /// <summary>SubPatternGuide 진행도(0~12). 12글자 완성 시 0.</summary>
             public int SubPatternMatched;
 
@@ -42,6 +39,12 @@ namespace MiniParty.Minigames.Oiia
 
             /// <summary>개인 티어 게이지. 0~그 티어의 <c>GaugeMax</c>.</summary>
             public float Gauge;
+
+            /// <summary>L 보너스 게이지(십자키 입력으로 충전). 0~<see cref="LrGaugeMax"/>.</summary>
+            public float LrGaugeL;
+
+            /// <summary>R 보너스 게이지(ABXY 입력으로 충전). 0~<see cref="LrGaugeMax"/>.</summary>
+            public float LrGaugeR;
         }
 
         [System.Serializable]
@@ -67,6 +70,10 @@ namespace MiniParty.Minigames.Oiia
             [Header("티어 게이지 (DjBox 직속 Gauge_L/R_1~3 · Filled Image)")]
             public Image[] TierGaugeLeft;
             public Image[] TierGaugeRight;
+
+            [Header("L/R 보너스 게이지 (Filled Image)")]
+            public Image LrGaugeL;
+            public Image LrGaugeR;
 
             [Header("서브 패턴 가이드")]
             public TMP_Text SubPatternGuideText;
