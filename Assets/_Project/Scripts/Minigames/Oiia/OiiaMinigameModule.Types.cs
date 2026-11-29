@@ -48,11 +48,8 @@ namespace MiniParty.Minigames.Oiia
         public sealed class SlotUiBindings
         {
             [Header("공통")]
-            [Tooltip("고양이 Animator. StageScreen/Cat 권장.")]
+            [Tooltip("고양이 Animator. 슬롯 루트 Cat.")]
             public Animator CatAnimator;
-
-            [Tooltip("슬롯 패널 배경 Image.")]
-            public Image SlotPanelBackgroundImage;
 
             [Tooltip("비참가 WAITING.")]
             public TMP_Text WaitingText;
@@ -60,9 +57,6 @@ namespace MiniParty.Minigames.Oiia
             [Header("디제잉 박스 (Rave)")]
             public RectTransform DjBoxRoot;
             public SnesPlayerShoulderButtons DjShoulderButtons;
-
-            [Tooltip("길이 10. 인덱스 = OiiaDjPadButtonId.")]
-            public SnesControllerButtonVisual[] DjPadButtons;
 
             [Header("점수")]
             public TMP_Text HudScoreText;

@@ -1,13 +1,13 @@
 # 05_OIIA
 
 > 문서 기준일: 코드·씬 파일 직접 분석 (추측 없음). **에디터 조작 가이드·플레이 검증 체크리스트는 본 문서에 두지 않는다** (`Project_Master_Context.md` §2·§3). 검증 타임라인은 `02_개발_진행_일지.md`.  
-> **갱신**: 2026-11-29 — 슬롯 Inspector 바인딩 · 게이지는 지금 티어 이하 칸 유지 (`ApplyTierGaugePair`). L/R는 `Buttons_LR`.
+> **갱신**: 2026-11-29 — `DjPadButtons` 10칸 제거. L/R Highlight는 `DjShoulderButtons.ButtonL/ButtonR`.
 
 ---
 
 ## 0. 현재 상태
 
-> **상태**: 개인 티어, 게이지·스피커·점수 이펙트. 슬롯은 `Background`·`ElectricBoards`·`Guage`·`Spekers`에 연결. L/R는 `Buttons_LR`. **Play 확인**(2026-11-29).
+> **상태**: 개인 티어, 게이지·스피커·점수 이펙트. 슬롯 Inspector 연결. L/R Highlight만 `DjShoulderButtons`. 미사용 정리·`DjPadButtons` 제거 **Play 확인**(2026-11-29).
 
 ### 한 줄 요약
 
@@ -82,12 +82,12 @@ BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시
 
 ## 4. UI 바인딩
 
-`OiiaSlotPanelBindings` → `SlotUiBindings`. 아래 참조는 프리팹 Inspector에 저장된다. `DjBox`·`StageScreen`이 없으면 `Awake`가 이 칸을 다시 찾지 않는다.
+`OiiaSlotPanelBindings` → `SlotUiBindings`. 참조는 프리팹 Inspector에 저장된다. `Awake`는 루트 `Waiting`과, 비어 있을 때만 `Cat`만 채운다.
 
 | 필드 | 역할 |
 |------|------|
-| `WaitingText` · `SlotPanelBackgroundImage` · `CatAnimator` | 루트 `Waiting` · 루트 Image · 루트 `Cat` |
-| `DjBoxRoot` | 슬롯 루트. 분출 글자 좌표. L/R는 중첩 프리팹 `Buttons_LR`의 `SnesPlayerShoulderButtons`. `DjPadButtons` 4·5에 이미 연결 |
+| `WaitingText` · `CatAnimator` | 루트 `Waiting` · 루트 `Cat` |
+| `DjBoxRoot` | 슬롯 루트. 분출 글자 좌표. L/R Highlight는 `Buttons_LR`의 `DjShoulderButtons.ButtonL`·`ButtonR` |
 | `HudScoreText` | `ElectricBoards/Score/Score_Text`. 자식 `T1`~`T3` 각 4개는 입력 점수 이펙트 |
 | `HudComboText` | `ElectricBoards/Combo/Combo_Text`. `{n}<size=55%> COMBO</size>`. 0이면 숨김 |
 | `TierGaugeLeft[3]` · `TierGaugeRight[3]` | `Guage/Gauge_L/GaugeFill_L_1~3` · `Guage/Gauge_R/GaugeFill_R_1~3`. 지금 티어 이하 칸은 켜 둔다. 더 높은 칸만 끈다. 채움은 지금 티어만 `Gauge / GaugeMax`. 그 아래는 1 |
@@ -165,7 +165,7 @@ EMPTY 슬롯은 무시한다.
 |------|------|
 | `OiiaSceneBootstrap.cs` | PartySession → `Begin` / `Tick` |
 | `OiiaMinigameModule.cs` | `IMinigameModule` · `BuiltInId = "oiia"` |
-| `OiiaSlotPanelBindings.cs` | 프리팹 AutoWire |
+| `OiiaSlotPanelBindings.cs` | Inspector 참조. `Awake`는 `Waiting`·`Cat`만 |
 | `OiiaHpLossRules.cs` | Result HP 대상 |
 | `Begin` / `Tick` / `ExitSequence` | 수명 |
 | `PracticeFlow` | Escape만 |
@@ -178,7 +178,7 @@ EMPTY 슬롯은 무시한다.
 | `Ui` / `SlotPanels` / `SlotEmptyUi` / `SlotHelpers` | HUD · 클리핑 |
 | `Balance` / `Constants` / `Types` / `Config` / `State` / `DevGodMode` | 공통 |
 
-`SpinOnce`는 연타 티어 1·2에서 다시 재생한다. 삭제된 것: `OiiaMinigameModule.UiShake` · ABXY Unpressed 명도 · Face/Dpad UI 바인딩 · 연습 큐 · 3키 · 3초 피버 · 시간 기반 글로벌 티어 · `buzzClip` · `OiiaVideoEffectController` · `OiiaUIChromaKey` · `Mat_OiiaChromaKeyVideo` · `PracticeReadyText` · `HudFeverText` · `StageBackgroundChromaKey` · 관중 퇴장 페이드 · 화면 타이머 TMP(`OiiaMinigameModule.Timer`). 경과는 `02_개발_진행_일지.md`.
+`SpinOnce`는 연타 티어 1·2에서 다시 재생한다. 삭제된 것: `OiiaMinigameModule.UiShake` · ABXY Unpressed 명도 · Face/Dpad UI 바인딩 · `DjPadButtons` · 연습 큐 · 3키 · 3초 피버 · 시간 기반 글로벌 티어 · `buzzClip` · `OiiaVideoEffectController` · `OiiaUIChromaKey` · `Mat_OiiaChromaKeyVideo` · `PracticeReadyText` · `HudFeverText` · `StageBackgroundChromaKey` · 관중 퇴장 페이드 · 화면 타이머 TMP(`OiiaMinigameModule.Timer`) · 옛 계층 `AutoWire` · `SlotPanelBackgroundImage` · `crowdAutoPlaceAboveDjBox` · `oiia beat.MP3` · `SpiningCat.anim` · `SpiningCat(Loop).anim`. 경과는 `02_개발_진행_일지.md`.
 
 ---
 

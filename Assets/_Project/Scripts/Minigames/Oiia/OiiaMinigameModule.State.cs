@@ -21,8 +21,6 @@ namespace MiniParty.Minigames.Oiia
 
         readonly bool[] _aliveMask = new bool[SlotCount];
 
-        readonly Color[] _slotPanelBgRestColor = new Color[SlotCount];
-
         AudioSource _tierBgmRuntime;
     }
 }

@@ -3910,21 +3910,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   CatAnimator: {fileID: 3606543636135790608}
-  SlotPanelBackgroundImage: {fileID: 5158172817736666853}
   WaitingText: {fileID: 3910714945397840161}
   DjBoxRoot: {fileID: 7731883047119685750}
   DjShoulderButtons: {fileID: 7038786937723631674}
-  DjPadButtons:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 6443218688145892953}
-  - {fileID: 6311921370354440172}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
   HudScoreText: {fileID: 6865088377595290664}
   HudComboText: {fileID: 9035849469903429924}
   TierGaugeLeft:

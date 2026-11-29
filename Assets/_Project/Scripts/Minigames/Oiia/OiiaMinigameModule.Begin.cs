@@ -1,6 +1,5 @@
 using MiniParty.Core;
 using MiniParty.Minigames;
-using MiniParty.UI.ControllerButtons;
 using UnityEngine;
 
 namespace MiniParty.Minigames.Oiia
@@ -46,42 +45,23 @@ namespace MiniParty.Minigames.Oiia
             sr.SubPatternMatched = 0;
             ResetPlayerTier(ref sr);
 
-            if (TryGetBinding(i, out SlotUiBindings b))
-            {
-                if (b.SlotPanelBackgroundImage != null)
-                    _slotPanelBgRestColor[i] = b.SlotPanelBackgroundImage.color;
-                else
-                    _slotPanelBgRestColor[i] = new Color(1f, 1f, 1f, 1f);
-
-                if (b.WaitingText != null)
-                    b.WaitingText.gameObject.SetActive(IsSlotEmptyForUi(i));
-
-                SyncDjPadPlayerIndices(i, b);
-                ClearDjPadHighlights(b);
-                ApplyOiiaLrDjBoxVisualOverrides(b);
-                ResetSpotlightAtBegin(i);
-                ResetStageBackgroundAtBegin(i);
-                ResetSpeakersAtBegin(i);
-                ResetCrowdAtBegin(i);
-                ResetScorePopups(i);
-            }
-            else
-            {
-                _slotPanelBgRestColor[i] = new Color(1f, 1f, 1f, 1f);
-            }
-        }
-
-        static void ClearDjPadHighlights(SlotUiBindings b)
-        {
-            if (b.DjPadButtons == null)
+            if (!TryGetBinding(i, out SlotUiBindings b))
                 return;
 
-            for (var k = 0; k < b.DjPadButtons.Length; k++)
-            {
-                SnesControllerButtonVisual visual = b.DjPadButtons[k];
-                if (visual != null)
-                    visual.SetHighlighted(false);
-            }
+            if (b.WaitingText != null)
+                b.WaitingText.gameObject.SetActive(IsSlotEmptyForUi(i));
+
+            SyncDjPadPlayerIndices(i, b);
+            ClearDjPadHighlights(b);
+            ApplyOiiaLrDjBoxVisualOverrides(b);
+            ResetSpotlightAtBegin(i);
+            ResetStageBackgroundAtBegin(i);
+            ResetSpeakersAtBegin(i);
+            ResetCrowdAtBegin(i);
+            ResetScorePopups(i);
         }
+
+        static void ClearDjPadHighlights(SlotUiBindings b) =>
+            SetLrButtonHighlighted(b, highlightL: false, highlightR: false);
     }
 }

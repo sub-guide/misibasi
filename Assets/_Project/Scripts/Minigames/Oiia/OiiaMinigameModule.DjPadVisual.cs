@@ -19,16 +19,11 @@ namespace MiniParty.Minigames.Oiia
 
         void ApplyOiiaLrDjBoxVisualOverrides(SlotUiBindings b)
         {
-            if (b?.DjPadButtons == null)
+            if (b?.DjShoulderButtons == null)
                 return;
 
-            ConfigureOiiaShoulderVisual(
-                b.DjPadButtons[(int)OiiaDjPadButtonId.L],
-                oiiaLHighlightedBlack);
-
-            ConfigureOiiaShoulderVisual(
-                b.DjPadButtons[(int)OiiaDjPadButtonId.R],
-                oiiaRHighlightedBlack);
+            ConfigureOiiaShoulderVisual(b.DjShoulderButtons.ButtonL, oiiaLHighlightedBlack);
+            ConfigureOiiaShoulderVisual(b.DjShoulderButtons.ButtonR, oiiaRHighlightedBlack);
         }
 
         void ConfigureOiiaShoulderVisual(SnesControllerButtonVisual visual, Sprite highlightedBlack)

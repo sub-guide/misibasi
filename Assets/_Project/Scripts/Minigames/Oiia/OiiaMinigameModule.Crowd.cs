@@ -25,12 +25,6 @@ namespace MiniParty.Minigames.Oiia
         [Tooltip("피버 중 관중 진동 주파수(Hz).")]
         [SerializeField] float crowdShakeFrequency = 18f;
 
-        [Tooltip("켜면 Rest Y를 DjBox 상단 + 패딩으로 맞춤. 끄면 에디터에 배치한 Crowd 위치 사용.")]
-        [SerializeField] bool crowdAutoPlaceAboveDjBox = false;
-
-        [Tooltip("DjBox 상단에서 관중 Rest까지 추가 오프셋(px).")]
-        [SerializeField] float crowdAboveDjBoxPadding = 40f;
-
         struct CrowdRuntime
         {
             public CrowdPhase Phase;
@@ -77,25 +71,6 @@ namespace MiniParty.Minigames.Oiia
             _crowd[i].RestCaptured = true;
             _crowd[i].ShakePhaseX = Random.Range(0f, 1000f);
             _crowd[i].ShakePhaseY = Random.Range(0f, 1000f);
-        }
-
-        void ResolveCrowdRestAboveDjBox(int i, SlotUiBindings b)
-        {
-            if (!crowdAutoPlaceAboveDjBox || b.DjBoxRoot == null || b.CrowdRoot == null)
-                return;
-
-            Transform parent = b.CrowdRoot.parent;
-            if (parent == null)
-                return;
-
-            var corners = new Vector3[4];
-            b.DjBoxRoot.GetWorldCorners(corners);
-            Vector3 topMid = (corners[1] + corners[2]) * 0.5f;
-            Vector3 local = parent.InverseTransformPoint(topMid);
-
-            _crowd[i].RestAnchored = new Vector2(
-                _crowd[i].EditorAnchored.x,
-                local.y + crowdAboveDjBoxPadding);
         }
 
         void EnsureCrowdDrawOrderBehindDjBox(SlotUiBindings b)
@@ -152,7 +127,6 @@ namespace MiniParty.Minigames.Oiia
             if (!_crowd[slotIndex].RestCaptured)
                 return;
 
-            ResolveCrowdRestAboveDjBox(slotIndex, b);
             EnsureCrowdDrawOrderBehindDjBox(b);
 
             b.CrowdRoot.gameObject.SetActive(true);

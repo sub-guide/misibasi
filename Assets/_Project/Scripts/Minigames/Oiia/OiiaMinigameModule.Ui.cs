@@ -28,7 +28,6 @@ namespace MiniParty.Minigames.Oiia
             FlushHudUi(i, ui, ref sr);
             FlushSubPatternGuideUi(ui, ref sr);
             FlushWaitingUi(i, ui);
-            FlushPanelBackgroundUi(i, ui, ref sr);
         }
 
         void FlushHudUi(int i, SlotUiBindings ui, ref SlotRuntime sr)
@@ -124,14 +123,6 @@ namespace MiniParty.Minigames.Oiia
 
             ui.WaitingText.text = "WAITING";
             ui.WaitingText.color = WaitingTextPulseColor();
-        }
-
-        void FlushPanelBackgroundUi(int i, SlotUiBindings ui, ref SlotRuntime sr)
-        {
-            if (ui.SlotPanelBackgroundImage == null)
-                return;
-
-            ui.SlotPanelBackgroundImage.color = _slotPanelBgRestColor[i];
         }
     }
 }

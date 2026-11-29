@@ -1,5 +1,4 @@
 using MiniParty.Input;
-using MiniParty.UI.ControllerButtons;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -94,19 +93,27 @@ namespace MiniParty.Minigames.Oiia
 
         void ApplyDjPadHighlights(int slotIndex)
         {
-            if (!TryGetBinding(slotIndex, out SlotUiBindings b) || b.DjPadButtons == null)
+            if (!TryGetBinding(slotIndex, out SlotUiBindings b))
                 return;
 
             ref SlotRuntime sr = ref _slots[slotIndex];
             EnsureDjActiveArray(ref sr);
+            SetLrButtonHighlighted(
+                b,
+                sr.DjActive[(int)OiiaDjPadButtonId.L],
+                sr.DjActive[(int)OiiaDjPadButtonId.R]);
+        }
 
-            int n = Mathf.Min(b.DjPadButtons.Length, DjPadButtonCount);
-            for (var k = 0; k < n; k++)
-            {
-                SnesControllerButtonVisual visual = b.DjPadButtons[k];
-                if (visual != null)
-                    visual.SetHighlighted(sr.DjActive[k]);
-            }
+        static void SetLrButtonHighlighted(SlotUiBindings b, bool highlightL, bool highlightR)
+        {
+            if (b?.DjShoulderButtons == null)
+                return;
+
+            if (b.DjShoulderButtons.ButtonL != null)
+                b.DjShoulderButtons.ButtonL.SetHighlighted(highlightL);
+
+            if (b.DjShoulderButtons.ButtonR != null)
+                b.DjShoulderButtons.ButtonR.SetHighlighted(highlightR);
         }
 
         void SyncDjPadPlayerIndices(int slotIndex, SlotUiBindings b)

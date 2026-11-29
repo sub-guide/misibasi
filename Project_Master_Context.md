@@ -352,7 +352,7 @@
 
 ### 지금 포커스
 
-1. **OIIA UI** — 슬롯 Inspector · 게이지 이하 칸 유지. **Play 확인**(2026-11-29)
+1. **OIIA** — 미사용 정리 · L/R만 `DjShoulderButtons`. **Play 확인**(2026-11-29)
 2. **Pigeon** — 2~4P 하위 50% HP 규칙 Play 확인 대기
 
 ### 열린 결정 / 보류
