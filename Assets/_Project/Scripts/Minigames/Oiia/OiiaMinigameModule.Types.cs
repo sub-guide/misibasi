@@ -64,10 +64,6 @@ namespace MiniParty.Minigames.Oiia
             [Header("서브 패턴 가이드")]
             public TMP_Text SubPatternGuideText;
 
-            [Header("스피커 (DjBox 직속 SpeakerL/R_1~3. 티어까지 누적 표시)")]
-            public RectTransform[] SpeakerLeft;
-            public RectTransform[] SpeakerRight;
-
             [Header("전광판 스크린")]
             public RectTransform StageScreenRoot;
             public Graphic StageBackgroundSpace;

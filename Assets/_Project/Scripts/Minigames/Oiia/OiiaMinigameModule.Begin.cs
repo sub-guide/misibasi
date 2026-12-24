@@ -53,7 +53,6 @@ namespace MiniParty.Minigames.Oiia
 
             ResetSpotlightAtBegin(i);
             ResetStageBackgroundAtBegin(i);
-            ResetSpeakersAtBegin(i);
             ResetCrowdAtBegin(i);
             ResetScorePopups(i);
             ResetInputStacks(i);

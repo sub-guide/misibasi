@@ -31,10 +31,6 @@ namespace MiniParty.Minigames.Oiia
         [Header("서브 패턴 가이드")]
         public TMP_Text SubPatternGuideText;
 
-        [Header("스피커")]
-        public RectTransform[] SpeakerLeft;
-        public RectTransform[] SpeakerRight;
-
         [Header("전광판 스크린")]
         public RectTransform StageScreenRoot;
         public Graphic StageBackgroundSpace;
@@ -70,8 +66,6 @@ namespace MiniParty.Minigames.Oiia
                 TierGaugeLeft = TierGaugeLeft,
                 TierGaugeRight = TierGaugeRight,
                 SubPatternGuideText = SubPatternGuideText,
-                SpeakerLeft = SpeakerLeft,
-                SpeakerRight = SpeakerRight,
                 StageScreenRoot = StageScreenRoot,
                 StageBackgroundSpace = StageBackgroundSpace,
                 StageBackgroundClub = StageBackgroundClub,

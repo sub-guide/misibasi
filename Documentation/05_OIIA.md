@@ -1,13 +1,13 @@
 # 05_OIIA
 
 > 문서 기준일: 코드·씬 파일 직접 분석 (추측 없음). **에디터 조작 가이드·플레이 검증 체크리스트는 본 문서에 두지 않는다** (`Project_Master_Context.md` §2·§3). 검증 타임라인은 `02_개발_진행_일지.md`.  
-> **갱신**: 2026-12-24 — 입력 스택 히트 때 그 열 `EffectL`/`EffectR`가 알파 1로 켜지고 `inputStackEffectFadeSeconds` 동안 알파 0으로 줄어든 뒤 꺼진다.
+> **갱신**: 2026-12-24 — 스피커 연출·`Spekers` 계층·`SpeakerText`·스피커 스프라이트를 삭제. 패턴 가이드·스텝 SFX·떼창·12글자 보너스는 유지.
 
 ---
 
 ## 0. 현재 상태
 
-> **상태**: 개인 티어, 게이지·스피커·점수 이펙트 **Play 확인**(2026-11-29). 입력 스택(인스펙터 `Sprite`) **Play 확인**(2026-11-30). L/R 시스템 제거, 입력 스택 연속 상승, Effect 페이드 **Play 확인**(2026-12-24).
+> **상태**: 개인 티어, 게이지·점수 이펙트 **Play 확인**(2026-11-29). 입력 스택(인스펙터 `Sprite`) **Play 확인**(2026-11-30). L/R 시스템 제거, 입력 스택 연속 상승, Effect 페이드 **Play 확인**(2026-12-24). 스피커 제거는 **Play 미검증**.
 
 ### 한 줄 요약
 
@@ -19,8 +19,8 @@
 | 연타 | `mainRoundDurationSeconds`. 씬 **26**. 십자키·ABXY 8키 정답. 티어 게이지는 슬롯마다 따로 |
 | 게이지 | 티어별 `playerTier1/2/3`. 코드 기본 최대 **100** · 입력 **+8** · 초당 **20** 감소. 씬은 최대 **1000** · 입력 **+50** · 초당 **100/500/800**. 그 티어 최대를 넘긴 양만 다음 티어로 이월. 0이면 한 단계 하락 후 **아래 티어** 최대에서 다시 감소. 3도 하락. 1에서 0이면 1에 머무름. 하락으로 채운 최대는 승급이 아님. 화면은 지금 티어 이하 칸을 켜 두고, 더 높은 칸만 끈다. 채움은 지금 티어만 `Gauge / GaugeMax`. 그 아래는 가득 |
 | 개인 티어 1 | `BG_1`. `Bg_2`·`Bg_3` 끔. 빔·관중·Scream 없음. 입력마다 `SpinOnce` |
-| 개인 티어 2 | `Bg_2`. 빔·관중·Scream 없음. `SpinOnce`. 스피커는 티어 2 수치. 본체는 슬라이드만 |
-| 개인 티어 3 | `Bg_3`. 네온 Beam · 관중 상승·Perlin · Scream · `SpinLoop`. 스피커는 티어 3 수치. 0이면 티어 2로 내려가고 관중은 즉시 숨김 |
+| 개인 티어 2 | `Bg_2`. 빔·관중·Scream 없음. `SpinOnce` |
+| 개인 티어 3 | `Bg_3`. 네온 Beam · 관중 상승·Perlin · Scream · `SpinLoop`. 0이면 티어 2로 내려가고 관중은 즉시 숨김 |
 | BGM | 라운드 시작과 함께 `mainBgmClip` 루프. 씬 `bgmStartTimeSeconds` **27** (코드 기본 0). 한 바퀴 뒤 곡의 처음으로 복귀 |
 | 입력 | 십자키·ABXY 8키는 연타 정답(한 프레임 첫 1키). L/R은 무시 |
 | 입력 스택 | 그 1키만. 십자키→`InputStackL`, ABXY→`InputStackR`. 그림은 `inputStackUp/Down/Left/Right/A/B/X/Y` `Sprite`. 비어 있으면 그 키는 스택에 안 넣음. 생성 y는 `Icon_0` 집(프리팹 **80**). 간격은 `Icon_1`−`Icon_0` 프리팹 **80**. `inputStackRiseSpeed`(코드 기본 **1000**, 씬에 필드 없으면 코드 기본)로 멈추지 않고 상승. `Icon_7` 집 y(프리팹 **640**)를 넘으면 숨김. 같은 열 맨 아래 아이콘이 생성 y+간격보다 낮으면 대기열에 넣었다가 간격이 나면 순서대로 생성. 열이 비어 있으면 바로 생성. 열마다 Image 8개. 히트 그 프레임에 그 열 `EffectL`/`EffectR`를 켜고 알파 1, `inputStackEffectFadeSeconds`(코드 기본 **0.1**) 동안 알파 0까지 줄인 뒤 비활성. 페이드 중 다시 누르면 알파 1부터. 운영자 점수·빌드업은 스택에 없음 |
@@ -34,7 +34,7 @@
 ## 1. 게임 목적
 
 - 빌드업이 끝난 뒤 연타 동안 십자키·ABXY 8키를 최대한 많이 누른다. 게이지를 채워 개인 티어를 올린다.
-- 입력마다 스피커·가이드·떼창이 반응한다.
+- 입력마다 가이드·떼창이 반응한다.
 - 종료 후 점수가 높을수록 Result 등수가 높다.
 - 항상 4명 참가. 메인 Enter 후 바로 본게임. 씬 안 연습 없음.
 - HP (`OiiaHpLossRules`): 리포트에만 채운다. Result는 HP를 깎지 않는다.
@@ -56,7 +56,7 @@ Tick (Dev God이 꺼져 있을 때 _roundElapsed 증가)
   입력(게이지 증가·승급) 다음 같은 프레임에 게이지 감소·하락
 ```
 
-슬롯 Tick: `TickGameplay`(연타만) · 운영자 점수 · `TickPlayerTierGauge` · 고양이 · Spotlight · 배경 · 스피커 · 관중 · HUD. 그다음 `UpdateTierBgm`.
+슬롯 Tick: `TickGameplay`(연타만) · 운영자 점수 · `TickPlayerTierGauge` · 고양이 · Spotlight · 배경 · 관중 · HUD. 그다음 `UpdateTierBgm`.
 
 BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시작 위치는 클립의 `bgmStartTimeSeconds`이다.
 
@@ -71,7 +71,6 @@ BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시
 | `Background` | 전광판. `BG_1`은 항상 켜 둔다. `Bg_2`는 티어 2·빌드업. `Bg_3`는 티어 3 |
 | `ElectricBoards` | `Score/Score_Text` · `Combo/Combo_Text` · `Pattern/Pattern_Text` |
 | `Guage` | `Gauge_L/R` 안 `GaugeFill_*_1~3`. `Frame`은 채우지 않음 |
-| `Spekers` | `SpeakerL_1~3` / `SpeakerR_1~3`. 각 Body · WooferTop · WooferBottom |
 | `Crowd` | 개인 티어 3에 상승 후 Perlin. 내려가면 즉시 숨김 |
 | `SpotlightL` / `SpotlightR` | 자식 `Fixture` · `Beam` |
 | `Cat` · `Waiting` | 고양이 · 비참가 |
@@ -88,12 +87,11 @@ BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시
 | 필드 | 역할 |
 |------|------|
 | `WaitingText` · `CatAnimator` | 루트 `Waiting` · 루트 `Cat` |
-| `DjBoxRoot` | 슬롯 루트. 분출 글자 좌표 |
+| `DjBoxRoot` | 슬롯 루트. 관중 그리기 순서 |
 | `HudScoreText` | `ElectricBoards/Score/Score_Text`. 자식 `T1`~`T3` 각 4개는 입력 점수 이펙트 |
 | `HudComboText` | `ElectricBoards/Combo/Combo_Text`. `{n}<size=55%> COMBO</size>`. 0이면 숨김 |
 | `TierGaugeLeft[3]` · `TierGaugeRight[3]` | `Guage/Gauge_L/GaugeFill_L_1~3` · `Guage/Gauge_R/GaugeFill_R_1~3`. 지금 티어 이하 칸은 켜 둔다. 더 높은 칸만 끈다. 채움은 지금 티어만 `Gauge / GaugeMax`. 그 아래는 1 |
 | `SubPatternGuideText` | `ElectricBoards/Pattern/Pattern_Text`. 맞춘 접두만 대문자 |
-| `SpeakerLeft[3]` · `SpeakerRight[3]` | `Spekers/SpeakerL_1~3` · `SpeakerR_1~3`. 티어 n까지 켜짐 |
 | `StageScreenRoot` | `Background` |
 | `StageBackgroundSpace` · `StageBackgroundClub` | `Background/Bg_2` · `Background/Bg_3`. `BG_1`은 코드가 끄지 않음 |
 | `CrowdRoot` · `CrowdImage` | 루트 `Crowd` |
@@ -130,8 +128,7 @@ EMPTY 슬롯은 무시한다.
 
 | 시스템 | 동작 |
 |--------|------|
-| 위치 진동 | 배경·슬롯 UI·스피커 본체는 흔들리지 않음. `OiiaMinigameModule.UiShake`는 삭제 |
-| Speakers | `SpeakerL/R_1~3`. 티어 n이면 1~n이 제자리로 들어오고, 더 높은 번호는 나간다. 왼쪽은 왼쪽, 오른쪽은 오른쪽. 거리 `speakerSlideDistance`(기본 400) · 시간 `speakerSlideSeconds`(기본 0.4). 본체 오프셋 없음. 패턴 스텝마다 우퍼 펄스 · O/I/A 글자 비행과 Perlin · 현재 티어 `speakerTier1/2/3` |
+| 위치 진동 | 배경·슬롯 UI는 흔들리지 않음. `OiiaMinigameModule.UiShake`는 삭제 |
 | Spotlight | 연타 중 Fixture. Beam 스트로보는 개인 티어 3 |
 | StageBackground | 빌드업 `Bg_2`. 연타 티어 1은 `Bg_2`·`Bg_3` 끔(`BG_1`). 티어 2 `Bg_2`. 티어 3 `Bg_3` |
 | Crowd | 개인 티어 3 진입 시 Rising → Active(Perlin). 이탈 시 즉시 숨김. 퇴장 페이드 없음 |
@@ -178,14 +175,14 @@ EMPTY 슬롯은 무시한다.
 | `Gameplay` / `DjPadInput` | 8키 판정 |
 | `Fever` / `FeverAudio` / `FeverChant` | 개인 티어 게이지 · 티어 3 Scream · 떼창 |
 | `SubPatternGuide` | 패턴 · 가이드 |
-| `Speakers` / `Crowd` | 연출. 글자·관중 Perlin |
+| `Crowd` | 관중 Perlin |
 | `Spotlight` / `StageBackground` / `CatAnimator` | 전광판 |
 | `TierBgm` / `PatternAudio` | BGM · 스텝 SFX. T1 길이·본게임 초·BGM 위치 필드 |
 | `Ui` / `SlotPanels` / `SlotEmptyUi` / `SlotHelpers` | HUD · 클리핑 |
 | `InputStack` | 8키 그림 스택. `OnDjHit`에서 대기열·Effect 재생, `Begin`에서 리셋, `Tick`에서 상승·생성·숨김·Effect 페이드 |
 | `Balance` / `Constants` / `Types` / `Config` / `State` / `DevGodMode` | 공통 |
 
-`SpinOnce`는 연타 티어 1·2에서 다시 재생한다. 삭제된 것: `OiiaMinigameModule.UiShake` · ABXY Unpressed 명도 · Face/Dpad UI 바인딩 · `DjPadButtons` · 연습 큐 · 3키 · 3초 피버 · 시간 기반 글로벌 티어 · `buzzClip` · `OiiaVideoEffectController` · `OiiaUIChromaKey` · `Mat_OiiaChromaKeyVideo` · `PracticeReadyText` · `HudFeverText` · `StageBackgroundChromaKey` · 관중 퇴장 페이드 · 화면 타이머 TMP(`OiiaMinigameModule.Timer`) · 옛 계층 `AutoWire` · `SlotPanelBackgroundImage` · `crowdAutoPlaceAboveDjBox` · `oiia beat.MP3` · `SpiningCat.anim` · `SpiningCat(Loop).anim` · L/R 보너스(`OiiaMinigameModule.DjPadVisual` · 슬롯 `Buttons_LR` · `L_Gauge`/`R_Gauge`). 경과는 `02_개발_진행_일지.md`.
+`SpinOnce`는 연타 티어 1·2에서 다시 재생한다. 삭제된 것: `OiiaMinigameModule.UiShake` · ABXY Unpressed 명도 · Face/Dpad UI 바인딩 · `DjPadButtons` · 연습 큐 · 3키 · 3초 피버 · 시간 기반 글로벌 티어 · `buzzClip` · `OiiaVideoEffectController` · `OiiaUIChromaKey` · `Mat_OiiaChromaKeyVideo` · `PracticeReadyText` · `HudFeverText` · `StageBackgroundChromaKey` · 관중 퇴장 페이드 · 화면 타이머 TMP(`OiiaMinigameModule.Timer`) · 옛 계층 `AutoWire` · `SlotPanelBackgroundImage` · `crowdAutoPlaceAboveDjBox` · `oiia beat.MP3` · `SpiningCat.anim` · `SpiningCat(Loop).anim` · L/R 보너스(`OiiaMinigameModule.DjPadVisual` · 슬롯 `Buttons_LR` · `L_Gauge`/`R_Gauge`) · 스피커(`OiiaMinigameModule.Speakers` · 슬롯 `Spekers` · `SpeakerText` · `Speaker.png`/`Woofer_1.png`/`Woofer_2.png`). 경과는 `02_개발_진행_일지.md`.
 
 ---
 
@@ -203,9 +200,6 @@ EMPTY 슬롯은 무시한다.
 | `playerTier1` | `GaugeMax` **1000** · `GaugePerHit` **50** · `GaugeDrainPerSecond` **100** · `HitScore` **100** | `GaugeMax` **100** · `GaugePerHit` **8** · `GaugeDrainPerSecond` **20** · `HitScore` **100** |
 | `playerTier2` | `GaugeMax` **1000** · `GaugePerHit` **50** · `GaugeDrainPerSecond` **500** · `HitScore` **200** | 코드 기본은 티어 1과 같음 |
 | `playerTier3` | `GaugeMax` **1000** · `GaugePerHit` **50** · `GaugeDrainPerSecond` **800** · `HitScore` **500** | 코드 기본은 티어 1과 같음 |
-| `speakerTier3` | 우퍼 스케일 2 · 0.1s · 글자 100 · 비행 200 | 같음. 예전 씬 키 `speakerTier2` |
-| `speakerTier1` | 씬에 없음 | 우퍼 1.2 · 글자 64 · 비행 70 |
-| `speakerTier2` | 씬에 없음 | 우퍼 1.35 · 글자 80 · 비행 95 |
 | `crowdRiseDistance` / `crowdRiseSeconds` | 120 · 0.35 | 같음 |
 | `crowdShakeAmplitude` / `Frequency` | **10** · **3** | 8 · 18 |
 | `spotlightBeamAlpha` | 0.15 | — |
@@ -217,8 +211,6 @@ EMPTY 슬롯은 무시한다.
 | `inputStackUp/Down/Left/Right/A/B/X/Y` | `Sprite`. 씬은 Flat `Up/Down/Left/RightUnpressed`의 `_0`, FlatColor `A/B/X/YUnpressed` | 코드 기본은 비어 있음 |
 
 필드가 삭제된 뒤 씬에 남은 `crowdFadeSeconds` · `catAnimatorSpinOnceState` · `uiShake*` · `oiiaDjPadDimUnpressed` · `oiiaDjPadUnpressedBrightness` · `inputStackRiseSeconds` 는 스크립트가 읽지 않는다. Unity가 씬을 다시 저장하면 빠진다.
-
-스피커 `*Tier1`·`*Tier2`는 씬에 없으면 코드 기본값이다. Unity가 씬을 저장하면 그 기본값이 YAML에 들어간다.
 
 ---
 
@@ -233,7 +225,7 @@ OnDjHit (십자키·ABXY 8키만)
   → AddPlayerTierGaugeOnHit (그 티어 GaugePerHit, 그 티어 GaugeMax를 넘기면 이월)
   → AdvanceSubPatternOnHit
   → (12글자면 +500, 진행도 0)
-  → 티어 1·2면 SpinOnce · Speakers · PlayPatternStepSfx
+  → 티어 1·2면 SpinOnce · PlayPatternStepSfx
   → PushInputStack (해당 Sprite를 열 대기열에 넣음. 간격이 되면 Icon_0 위치에서 생성. 그 열 Effect 알파 1로 재생)
 TickInputStacks
   → 활성 아이콘 y += inputStackRiseSpeed * dt. Icon_7 집 y를 넘으면 숨김. 대기열이 있고 간격이 되면 하나 생성. Effect 알파를 0까지 줄인 뒤 비활성

@@ -23,7 +23,6 @@ namespace MiniParty.Minigames.Oiia
 
             sr.SubPatternMatched++;
             int step = sr.SubPatternMatched;
-            NotifySubPatternStepFromMatched(slotIndex, ref sr);
 
             if (sr.SubPatternMatched >= len)
             {
