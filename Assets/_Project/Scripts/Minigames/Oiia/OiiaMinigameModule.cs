@@ -38,7 +38,10 @@ namespace MiniParty.Minigames.Oiia
         [Tooltip("ABXY Y. 스택에 그대로 그린다.")]
         [SerializeField] Sprite inputStackY;
 
-        [Tooltip("새 입력이 한 칸 위 자리로 이동하는 시간(초). 0이면 그 프레임에 칸에 붙는다.")]
-        [SerializeField] float inputStackRiseSeconds = 0.08f;
+        [Tooltip("입력 스택 아이콘이 초당 올라가는 거리. 생성 위치에서 멈추지 않고 계속 상승한다.")]
+        [SerializeField] float inputStackRiseSpeed = 1000f;
+
+        [Tooltip("입력 스택 Effect가 알파 1에서 0까지 사라지는 시간(초).")]
+        [SerializeField] float inputStackEffectFadeSeconds = 0.1f;
     }
 }

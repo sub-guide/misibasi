@@ -270,6 +270,30 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: -119772721, guid: fdb8b8687515a7e41b0bad3fb267e5b1, type: 3}
+    - target: {fileID: 3831391776355842624, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3831391776355842624, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3831391776355842624, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.r
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5310976379360422036, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5310976379360422036, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5310976379360422036, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.r
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5325374619851718337, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -932,6 +956,22 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 1997655134, guid: fdb8b8687515a7e41b0bad3fb267e5b1, type: 3}
+    - target: {fileID: 3831391776355842624, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3831391776355842624, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5310976379360422036, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5310976379360422036, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5325374619851718337, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -1531,6 +1571,30 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 1338689343, guid: fdb8b8687515a7e41b0bad3fb267e5b1, type: 3}
+    - target: {fileID: 3831391776355842624, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3831391776355842624, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3831391776355842624, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.r
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5310976379360422036, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5310976379360422036, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5310976379360422036, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
+      propertyPath: m_Color.r
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5325374619851718337, guid: f49c72b5781ce884a9821a49f19e774e, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -2039,7 +2103,7 @@ MonoBehaviour:
   inputStackB: {fileID: 21300000, guid: 622188cae108dac45b48c4b3a7505b5f, type: 3}
   inputStackX: {fileID: 21300000, guid: 6d2bf99d29625f94fa3fe924fb7089e5, type: 3}
   inputStackY: {fileID: 21300000, guid: 4c82a2c818ecf5b47abcc6714f61eeee, type: 3}
-  inputStackRiseSeconds: 0.08
+  inputStackRiseSpeed: 1000
   exitScreenFader: {fileID: 1182976394}
   sessionEndHoldSeconds: 0.35
   exitFadeOutSeconds: 1

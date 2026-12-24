@@ -1,17 +1,17 @@
 # 05_OIIA
 
 > 문서 기준일: 코드·씬 파일 직접 분석 (추측 없음). **에디터 조작 가이드·플레이 검증 체크리스트는 본 문서에 두지 않는다** (`Project_Master_Context.md` §2·§3). 검증 타임라인은 `02_개발_진행_일지.md`.  
-> **갱신**: 2026-12-24 — OIIA는 십자키·ABXY 8키만 연타한다. L/R 입력·보너스 게이지·슬롯 `Buttons_LR`는 제거. 공용 `Buttons_LR` 프리팹은 유지.
+> **갱신**: 2026-12-24 — 입력 스택 히트 때 그 열 `EffectL`/`EffectR`가 알파 1로 켜지고 `inputStackEffectFadeSeconds` 동안 알파 0으로 줄어든 뒤 꺼진다.
 
 ---
 
 ## 0. 현재 상태
 
-> **상태**: 개인 티어, 게이지·스피커·점수 이펙트 **Play 확인**(2026-11-29). 입력 스택(인스펙터 `Sprite`) **Play 확인**(2026-11-30). L/R 시스템 제거는 **미검증**(2026-12-24).
+> **상태**: 개인 티어, 게이지·스피커·점수 이펙트 **Play 확인**(2026-11-29). 입력 스택(인스펙터 `Sprite`) **Play 확인**(2026-11-30). L/R 시스템 제거, 입력 스택 연속 상승, Effect 페이드는 **미검증**(2026-12-24).
 
 ### 한 줄 요약
 
-4명이 세로 4분할 슬롯에서 SNES **십자키·ABXY 8키**를 연타한다. 인정된 입력의 스프라이트가 슬롯 왼쪽(십자키)·오른쪽(ABXY)에 아래에서부터 쌓인다. 그림은 `OiiaMinigameModule` 인스펙터의 `Sprite` 슬롯이다. 빌드업은 우주 배경만 있고 입력이 없다. 연타가 시작되면 슬롯마다 게이지로 개인 티어 1·2·3이 오르내린다. 입력마다 `oiiaiooiiiai`가 진행되고 12글자마다 보너스가 붙는다. L/R은 읽지 않는다.
+4명이 세로 4분할 슬롯에서 SNES **십자키·ABXY 8키**를 연타한다. 인정된 입력의 스프라이트가 슬롯 왼쪽(십자키)·오른쪽(ABXY) 아래에서 생겨 계속 위로 올라간다. 그림은 `OiiaMinigameModule` 인스펙터의 `Sprite` 슬롯이다. 빌드업은 우주 배경만 있고 입력이 없다. 연타가 시작되면 슬롯마다 게이지로 개인 티어 1·2·3이 오르내린다. 입력마다 `oiiaiooiiiai`가 진행되고 12글자마다 보너스가 붙는다. L/R은 읽지 않는다.
 
 | 항목 | 값 |
 |------|-----|
@@ -23,7 +23,7 @@
 | 개인 티어 3 | `Bg_3`. 네온 Beam · 관중 상승·Perlin · Scream · `SpinLoop`. 스피커는 티어 3 수치. 0이면 티어 2로 내려가고 관중은 즉시 숨김 |
 | BGM | 라운드 시작과 함께 `mainBgmClip` 루프. 씬 `bgmStartTimeSeconds` **27** (코드 기본 0). 한 바퀴 뒤 곡의 처음으로 복귀 |
 | 입력 | 십자키·ABXY 8키는 연타 정답(한 프레임 첫 1키). L/R은 무시 |
-| 입력 스택 | 그 1키만. 십자키→`InputStackL`, ABXY→`InputStackR`. 그림은 `inputStackUp/Down/Left/Right/A/B/X/Y` `Sprite`. 비어 있으면 그 키는 스택에 안 넣음. 맨 아래가 최신. `inputStackRiseSeconds`(코드·씬 **0.08**) 동안 한 칸 위 자리로 이동. 0이면 그 프레임에 붙음. 칸 수 = 프리팹 배열 길이(8). 넘치면 맨 위는 그 프레임에 빠짐. 운영자 점수·빌드업은 스택에 없음 |
+| 입력 스택 | 그 1키만. 십자키→`InputStackL`, ABXY→`InputStackR`. 그림은 `inputStackUp/Down/Left/Right/A/B/X/Y` `Sprite`. 비어 있으면 그 키는 스택에 안 넣음. 생성 y는 `Icon_0` 집(프리팹 **80**). 간격은 `Icon_1`−`Icon_0` 프리팹 **80**. `inputStackRiseSpeed`(코드 기본 **1000**, 씬에 필드 없으면 코드 기본)로 멈추지 않고 상승. `Icon_7` 집 y(프리팹 **640**)를 넘으면 숨김. 같은 열 맨 아래 아이콘이 생성 y+간격보다 낮으면 대기열에 넣었다가 간격이 나면 순서대로 생성. 열이 비어 있으면 바로 생성. 열마다 Image 8개. 히트 그 프레임에 그 열 `EffectL`/`EffectR`를 켜고 알파 1, `inputStackEffectFadeSeconds`(코드 기본 **0.1**) 동안 알파 0까지 줄인 뒤 비활성. 페이드 중 다시 누르면 알파 1부터. 운영자 점수·빌드업은 스택에 없음 |
 | 점수 | 일반 연타: 누르기 전 티어 `HitScore`. 코드 기본 100. 씬은 티어 1·2·3이 **100/200/500**. 12글자 완성 추가 +500(티어 무관). 운영자 점수는 현재 티어 `HitScore`만. 게이지·패턴은 올리지 않음 |
 | Dev God | Backspace. `_roundElapsed`·연타 타이머·게이지 감소가 멈춤. 입력 게이지 증가는 유지. BGM은 계속 |
 
@@ -100,6 +100,7 @@ BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시
 | `CrowdRoot` · `CrowdImage` | 루트 `Crowd` |
 | `SpotlightL/R` Root·Fixture·Beam | 루트 `SpotlightL/R`. 연타 중 Fixture. Beam은 개인 티어 3만 |
 | `InputStackLeft` · `InputStackRight` | `InputStackL/R`의 `Icon_0`~`Icon_7` `Image`. 인덱스 0이 맨 아래 |
+| `InputStackEffectLeft` · `InputStackEffectRight` | `InputStackL/EffectL` · `InputStackR/EffectR` `Image` |
 
 ---
 
@@ -136,7 +137,7 @@ EMPTY 슬롯은 무시한다.
 | StageBackground | 빌드업 `Bg_2`. 연타 티어 1은 `Bg_2`·`Bg_3` 끔(`BG_1`). 티어 2 `Bg_2`. 티어 3 `Bg_3` |
 | Crowd | 개인 티어 3 진입 시 Rising → Active(Perlin). 이탈 시 즉시 숨김. 퇴장 페이드 없음 |
 | CatAnimator | 빌드업 숨김. 연타 티어 1·2는 입력마다 `SpinOnce`. 티어 3은 `SpinLoop` |
-| InputStack | 슬롯 아래 좌·우. 집 위치는 `Begin`에 프리팹 `anchoredPosition`. 이동량은 `Icon_1`−`Icon_0`. 새 그림은 그 거리만큼 아래에서 시작해 맨 아래 칸으로. 기존 그림은 한 칸 위 집 위치로. 연타가 겹치면 현재 오프셋에서 다시 집 위치로만 보간 |
+| InputStack | 슬롯 아래 좌·우. 생성·간격·사라짐 y는 `Begin`에 읽은 프리팹 `Icon_0`/`Icon_1`/`Icon_7` 집. 아이콘은 생성 즉시 `inputStackRiseSpeed`로 상승. 연타로 간격이 부족하면 대기열. 좌·우 열은 따로. 히트 때 그 열 Effect가 알파 1에서 `inputStackEffectFadeSeconds` 동안 0으로 사라진 뒤 꺼짐 |
 
 ---
 
@@ -170,7 +171,7 @@ EMPTY 슬롯은 무시한다.
 | 파일 | 역할 |
 |------|------|
 | `OiiaSceneBootstrap.cs` | PartySession → `Begin` / `Tick` |
-| `OiiaMinigameModule.cs` | `IMinigameModule` · `BuiltInId = "oiia"` · 입력 스택 `Sprite` 8개 · `inputStackRiseSeconds` |
+| `OiiaMinigameModule.cs` | `IMinigameModule` · `BuiltInId = "oiia"` · 입력 스택 `Sprite` 8개 · `inputStackRiseSpeed` · `inputStackEffectFadeSeconds` |
 | `OiiaSlotPanelBindings.cs` | Inspector 참조. `Awake`는 `Waiting`·`Cat`만 |
 | `OiiaHpLossRules.cs` | Result HP 대상 |
 | `Begin` / `Tick` / `ExitSequence` | 수명 |
@@ -182,7 +183,7 @@ EMPTY 슬롯은 무시한다.
 | `Spotlight` / `StageBackground` / `CatAnimator` | 전광판 |
 | `TierBgm` / `PatternAudio` | BGM · 스텝 SFX. T1 길이·본게임 초·BGM 위치 필드 |
 | `Ui` / `SlotPanels` / `SlotEmptyUi` / `SlotHelpers` | HUD · 클리핑 |
-| `InputStack` | 8키 그림 스택. `OnDjHit`에서 push, `Begin`에서 리셋, `Tick`에서 이동 |
+| `InputStack` | 8키 그림 스택. `OnDjHit`에서 대기열·Effect 재생, `Begin`에서 리셋, `Tick`에서 상승·생성·숨김·Effect 페이드 |
 | `Balance` / `Constants` / `Types` / `Config` / `State` / `DevGodMode` | 공통 |
 
 `SpinOnce`는 연타 티어 1·2에서 다시 재생한다. 삭제된 것: `OiiaMinigameModule.UiShake` · ABXY Unpressed 명도 · Face/Dpad UI 바인딩 · `DjPadButtons` · 연습 큐 · 3키 · 3초 피버 · 시간 기반 글로벌 티어 · `buzzClip` · `OiiaVideoEffectController` · `OiiaUIChromaKey` · `Mat_OiiaChromaKeyVideo` · `PracticeReadyText` · `HudFeverText` · `StageBackgroundChromaKey` · 관중 퇴장 페이드 · 화면 타이머 TMP(`OiiaMinigameModule.Timer`) · 옛 계층 `AutoWire` · `SlotPanelBackgroundImage` · `crowdAutoPlaceAboveDjBox` · `oiia beat.MP3` · `SpiningCat.anim` · `SpiningCat(Loop).anim` · L/R 보너스(`OiiaMinigameModule.DjPadVisual` · 슬롯 `Buttons_LR` · `L_Gauge`/`R_Gauge`). 경과는 `02_개발_진행_일지.md`.
@@ -212,10 +213,11 @@ EMPTY 슬롯은 무시한다.
 | `tierBgmVolume` | 0.85 | — |
 | `feverChant*` | Layer 12 · Pool 32 · Pitch 0.98~1.02 · Vol 0.5~1 · Delay 0.15 | — |
 | `sessionEndClip` | 비어 있음 | — |
-| `inputStackRiseSeconds` | **0.08** | **0.08** |
+| `inputStackRiseSpeed` | 씬에 없음 | **1000** |
+| `inputStackEffectFadeSeconds` | 씬에 없음 | **0.1** |
 | `inputStackUp/Down/Left/Right/A/B/X/Y` | `Sprite`. 씬은 Flat `Up/Down/Left/RightUnpressed`의 `_0`, FlatColor `A/B/X/YUnpressed` | 코드 기본은 비어 있음 |
 
-필드가 삭제된 뒤 씬에 남은 `crowdFadeSeconds` · `catAnimatorSpinOnceState` · `uiShake*` · `oiiaDjPadDimUnpressed` · `oiiaDjPadUnpressedBrightness` 는 스크립트가 읽지 않는다. Unity가 씬을 다시 저장하면 빠진다.
+필드가 삭제된 뒤 씬에 남은 `crowdFadeSeconds` · `catAnimatorSpinOnceState` · `uiShake*` · `oiiaDjPadDimUnpressed` · `oiiaDjPadUnpressedBrightness` · `inputStackRiseSeconds` 는 스크립트가 읽지 않는다. Unity가 씬을 다시 저장하면 빠진다.
 
 스피커 `*Tier1`·`*Tier2`는 씬에 없으면 코드 기본값이다. Unity가 씬을 저장하면 그 기본값이 YAML에 들어간다.
 
@@ -233,7 +235,9 @@ OnDjHit (십자키·ABXY 8키만)
   → AdvanceSubPatternOnHit
   → (12글자면 +500, 진행도 0)
   → 티어 1·2면 SpinOnce · Speakers · PlayPatternStepSfx
-  → PushInputStack (해당 Sprite. 십자키는 왼쪽 열, ABXY는 오른쪽 열)
+  → PushInputStack (해당 Sprite를 열 대기열에 넣음. 간격이 되면 Icon_0 위치에서 생성. 그 열 Effect 알파 1로 재생)
+TickInputStacks
+  → 활성 아이콘 y += inputStackRiseSpeed * dt. Icon_7 집 y를 넘으면 숨김. 대기열이 있고 간격이 되면 하나 생성. Effect 알파를 0까지 줄인 뒤 비활성
 TickPlayerTierGauge
   → 그 티어 초당 감소. 0이면 티어 -1, 게이지 = 아래 티어 GaugeMax. 티어 3을 벗어나면 관중 즉시 숨김
 ```

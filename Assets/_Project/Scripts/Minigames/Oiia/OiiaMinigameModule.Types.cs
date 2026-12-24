@@ -89,6 +89,8 @@ namespace MiniParty.Minigames.Oiia
             [Header("입력 스택 (0 = 맨 아래)")]
             public Image[] InputStackLeft;
             public Image[] InputStackRight;
+            public Image InputStackEffectLeft;
+            public Image InputStackEffectRight;
         }
     }
 }

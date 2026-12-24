@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,34 +6,44 @@ namespace MiniParty.Minigames.Oiia
 {
     public sealed partial class OiiaMinigameModule
     {
+        struct InputStackLive
+        {
+            public Image Image;
+            public float Y;
+        }
+
         struct InputStackColumn
         {
             public Image[] Images;
             public Vector2[] Homes;
-            public int Count;
-            public Vector2 Offset;
-            public Vector2 FromOffset;
-            public float Elapsed;
-            public bool Rising;
+            public List<InputStackLive> Active;
+            public Queue<Sprite> Pending;
         }
 
         InputStackColumn[] _inputStackLeft;
         InputStackColumn[] _inputStackRight;
+        float[] _inputStackEffectLeftElapsed;
+        float[] _inputStackEffectRightElapsed;
+        bool[] _inputStackEffectLeftPlaying;
+        bool[] _inputStackEffectRightPlaying;
 
         void ResetInputStacks(int slotIndex)
         {
             EnsureInputStackSlot(slotIndex);
             ResetInputStackColumn(ref _inputStackLeft[slotIndex]);
             ResetInputStackColumn(ref _inputStackRight[slotIndex]);
+            ResetInputStackEffects(slotIndex);
         }
 
         void TickInputStacks(int slotIndex)
         {
-            if (_inputStackLeft == null)
-                return;
+            if (_inputStackLeft != null)
+            {
+                TickInputStackColumn(ref _inputStackLeft[slotIndex]);
+                TickInputStackColumn(ref _inputStackRight[slotIndex]);
+            }
 
-            TickInputStackColumn(ref _inputStackLeft[slotIndex]);
-            TickInputStackColumn(ref _inputStackRight[slotIndex]);
+            TickInputStackEffects(slotIndex);
         }
 
         /// <summary>연타로 인정된 8키. 십자키는 왼쪽, ABXY는 오른쪽. 스프라이트가 없으면 넣지 않는다.</summary>
@@ -46,9 +57,15 @@ namespace MiniParty.Minigames.Oiia
 
             EnsureInputStackSlot(slotIndex);
             if (IsDpadButton(buttonId))
+            {
                 PushInputStackColumn(ref _inputStackLeft[slotIndex], sprite);
+                PlayInputStackEffect(slotIndex, left: true);
+            }
             else if (IsFaceButton(buttonId))
+            {
                 PushInputStackColumn(ref _inputStackRight[slotIndex], sprite);
+                PlayInputStackEffect(slotIndex, left: false);
+            }
         }
 
         void EnsureInputStackSlot(int slotIndex)
@@ -77,6 +94,8 @@ namespace MiniParty.Minigames.Oiia
 
             column.Images = images;
             column.Homes = new Vector2[images.Length];
+            column.Active = new List<InputStackLive>(images.Length);
+            column.Pending = new Queue<Sprite>();
             for (var i = 0; i < images.Length; i++)
             {
                 if (images[i] == null)
@@ -90,11 +109,8 @@ namespace MiniParty.Minigames.Oiia
 
         static void ResetInputStackColumn(ref InputStackColumn column)
         {
-            column.Count = 0;
-            column.Offset = Vector2.zero;
-            column.FromOffset = Vector2.zero;
-            column.Elapsed = 0f;
-            column.Rising = false;
+            column.Active?.Clear();
+            column.Pending?.Clear();
 
             Image[] images = column.Images;
             if (images == null)
@@ -107,93 +123,273 @@ namespace MiniParty.Minigames.Oiia
                     continue;
 
                 image.sprite = null;
-                image.rectTransform.anchoredPosition = column.Homes[i];
+                if (column.Homes != null && i < column.Homes.Length)
+                    image.rectTransform.anchoredPosition = column.Homes[i];
                 image.gameObject.SetActive(false);
             }
         }
 
         void PushInputStackColumn(ref InputStackColumn column, Sprite sprite)
         {
-            Image[] images = column.Images;
-            if (images == null || images.Length == 0 || sprite == null)
+            if (column.Images == null || column.Images.Length == 0 || sprite == null)
                 return;
 
-            int capacity = images.Length;
-            Vector2 step = InputStackStep(column);
-            column.FromOffset = -step + column.Offset;
-            column.Elapsed = 0f;
-            column.Rising = inputStackRiseSeconds > 0f;
-            column.Offset = column.Rising ? column.FromOffset : Vector2.zero;
+            if (column.Pending == null)
+                column.Pending = new Queue<Sprite>();
 
-            int visible = Mathf.Min(column.Count + 1, capacity);
-            for (var i = visible - 1; i >= 1; i--)
+            column.Pending.Enqueue(sprite);
+            TrySpawnPendingInputStack(ref column);
+        }
+
+        void TickInputStackColumn(ref InputStackColumn column)
+        {
+            if (column.Active == null)
+                return;
+
+            float speed = Mathf.Max(0f, inputStackRiseSpeed);
+            float despawnY = InputStackDespawnY(column);
+            float dt = Time.deltaTime;
+
+            for (int i = column.Active.Count - 1; i >= 0; i--)
             {
-                Image destination = images[i];
-                Image source = images[i - 1];
-                if (destination == null)
+                InputStackLive live = column.Active[i];
+                live.Y += speed * dt;
+                if (live.Y > despawnY)
+                {
+                    RecycleInputStackImage(live.Image);
+                    column.Active.RemoveAt(i);
                     continue;
+                }
 
-                destination.sprite = source != null ? source.sprite : null;
-                destination.gameObject.SetActive(destination.sprite != null);
+                column.Active[i] = live;
+                ApplyInputStackLivePosition(column, live);
             }
 
-            if (images[0] != null)
+            TrySpawnPendingInputStack(ref column);
+        }
+
+        void TrySpawnPendingInputStack(ref InputStackColumn column)
+        {
+            if (column.Pending == null || column.Pending.Count == 0)
+                return;
+
+            if (column.Active == null)
+                column.Active = new List<InputStackLive>(column.Images != null ? column.Images.Length : 0);
+
+            if (!CanSpawnInputStack(column))
+                return;
+
+            Image image = FindFreeInputStackImage(column);
+            if (image == null)
+                return;
+
+            Sprite sprite = column.Pending.Dequeue();
+            float spawnY = InputStackSpawnY(column);
+            image.sprite = sprite;
+            image.gameObject.SetActive(true);
+
+            var live = new InputStackLive
             {
-                images[0].sprite = sprite;
-                images[0].gameObject.SetActive(true);
+                Image = image,
+                Y = spawnY
+            };
+            column.Active.Add(live);
+            ApplyInputStackLivePosition(column, live);
+        }
+
+        static bool CanSpawnInputStack(InputStackColumn column)
+        {
+            if (column.Active == null || column.Active.Count == 0)
+                return true;
+
+            float lowestY = column.Active[0].Y;
+            for (var i = 1; i < column.Active.Count; i++)
+            {
+                if (column.Active[i].Y < lowestY)
+                    lowestY = column.Active[i].Y;
             }
 
-            for (var i = visible; i < capacity; i++)
+            return lowestY >= InputStackSpawnY(column) + InputStackSpacingY(column);
+        }
+
+        static Image FindFreeInputStackImage(InputStackColumn column)
+        {
+            Image[] images = column.Images;
+            if (images == null)
+                return null;
+
+            for (var i = 0; i < images.Length; i++)
             {
                 Image image = images[i];
                 if (image == null)
                     continue;
 
-                image.sprite = null;
-                image.gameObject.SetActive(false);
+                if (!image.gameObject.activeSelf)
+                    return image;
             }
 
-            column.Count = visible;
-            ApplyInputStackPositions(ref column);
+            return null;
         }
 
-        void TickInputStackColumn(ref InputStackColumn column)
+        static void RecycleInputStackImage(Image image)
         {
-            if (!column.Rising)
+            if (image == null)
                 return;
 
-            column.Elapsed += Time.deltaTime;
-            float duration = inputStackRiseSeconds;
-            float t = duration <= 0f ? 1f : Mathf.Clamp01(column.Elapsed / duration);
-            column.Offset = Vector2.Lerp(column.FromOffset, Vector2.zero, t);
-            ApplyInputStackPositions(ref column);
-            if (t >= 1f)
-                column.Rising = false;
+            image.sprite = null;
+            image.gameObject.SetActive(false);
         }
 
-        static void ApplyInputStackPositions(ref InputStackColumn column)
+        static void ApplyInputStackLivePosition(InputStackColumn column, InputStackLive live)
         {
-            Image[] images = column.Images;
-            if (images == null)
+            if (live.Image == null)
                 return;
 
-            int visible = Mathf.Min(column.Count, images.Length);
-            for (var i = 0; i < visible; i++)
-            {
-                Image image = images[i];
-                if (image == null || !image.gameObject.activeSelf)
-                    continue;
+            float x = 0f;
+            if (column.Homes != null && column.Homes.Length > 0)
+                x = column.Homes[0].x;
 
-                image.rectTransform.anchoredPosition = column.Homes[i] + column.Offset;
-            }
+            live.Image.rectTransform.anchoredPosition = new Vector2(x, live.Y);
         }
 
-        static Vector2 InputStackStep(InputStackColumn column)
+        static float InputStackSpawnY(InputStackColumn column)
+        {
+            if (column.Homes == null || column.Homes.Length == 0)
+                return 0f;
+
+            return column.Homes[0].y;
+        }
+
+        static float InputStackDespawnY(InputStackColumn column)
+        {
+            if (column.Homes == null || column.Homes.Length == 0)
+                return 0f;
+
+            return column.Homes[column.Homes.Length - 1].y;
+        }
+
+        static float InputStackSpacingY(InputStackColumn column)
         {
             if (column.Homes == null || column.Homes.Length < 2)
-                return Vector2.zero;
+                return 0f;
 
-            return column.Homes[1] - column.Homes[0];
+            return column.Homes[1].y - column.Homes[0].y;
+        }
+
+        void EnsureInputStackEffectState()
+        {
+            if (_inputStackEffectLeftElapsed != null)
+                return;
+
+            _inputStackEffectLeftElapsed = new float[SlotCount];
+            _inputStackEffectRightElapsed = new float[SlotCount];
+            _inputStackEffectLeftPlaying = new bool[SlotCount];
+            _inputStackEffectRightPlaying = new bool[SlotCount];
+        }
+
+        void ResetInputStackEffects(int slotIndex)
+        {
+            EnsureInputStackEffectState();
+            _inputStackEffectLeftElapsed[slotIndex] = 0f;
+            _inputStackEffectRightElapsed[slotIndex] = 0f;
+            _inputStackEffectLeftPlaying[slotIndex] = false;
+            _inputStackEffectRightPlaying[slotIndex] = false;
+
+            if (!TryGetBinding(slotIndex, out SlotUiBindings b))
+                return;
+
+            HideInputStackEffect(b.InputStackEffectLeft);
+            HideInputStackEffect(b.InputStackEffectRight);
+        }
+
+        void PlayInputStackEffect(int slotIndex, bool left)
+        {
+            EnsureInputStackEffectState();
+            if (!TryGetBinding(slotIndex, out SlotUiBindings b))
+                return;
+
+            Image effect = left ? b.InputStackEffectLeft : b.InputStackEffectRight;
+            if (effect == null)
+                return;
+
+            if (left)
+            {
+                _inputStackEffectLeftElapsed[slotIndex] = 0f;
+                _inputStackEffectLeftPlaying[slotIndex] = true;
+            }
+            else
+            {
+                _inputStackEffectRightElapsed[slotIndex] = 0f;
+                _inputStackEffectRightPlaying[slotIndex] = true;
+            }
+
+            effect.gameObject.SetActive(true);
+            SetInputStackEffectAlpha(effect, 1f);
+
+            if (inputStackEffectFadeSeconds <= 0f)
+            {
+                HideInputStackEffect(effect);
+                if (left)
+                    _inputStackEffectLeftPlaying[slotIndex] = false;
+                else
+                    _inputStackEffectRightPlaying[slotIndex] = false;
+            }
+        }
+
+        void TickInputStackEffects(int slotIndex)
+        {
+            EnsureInputStackEffectState();
+            if (!TryGetBinding(slotIndex, out SlotUiBindings b))
+                return;
+
+            TickInputStackEffect(
+                b.InputStackEffectLeft,
+                ref _inputStackEffectLeftElapsed[slotIndex],
+                ref _inputStackEffectLeftPlaying[slotIndex]);
+            TickInputStackEffect(
+                b.InputStackEffectRight,
+                ref _inputStackEffectRightElapsed[slotIndex],
+                ref _inputStackEffectRightPlaying[slotIndex]);
+        }
+
+        void TickInputStackEffect(Image effect, ref float elapsed, ref bool playing)
+        {
+            if (!playing)
+                return;
+
+            if (effect == null)
+            {
+                playing = false;
+                return;
+            }
+
+            float duration = inputStackEffectFadeSeconds;
+            elapsed += Time.deltaTime;
+            if (duration <= 0f || elapsed >= duration)
+            {
+                HideInputStackEffect(effect);
+                playing = false;
+                elapsed = 0f;
+                return;
+            }
+
+            SetInputStackEffectAlpha(effect, 1f - elapsed / duration);
+        }
+
+        static void HideInputStackEffect(Image effect)
+        {
+            if (effect == null)
+                return;
+
+            SetInputStackEffectAlpha(effect, 0f);
+            effect.gameObject.SetActive(false);
+        }
+
+        static void SetInputStackEffectAlpha(Image effect, float alpha)
+        {
+            Color color = effect.color;
+            color.a = Mathf.Clamp01(alpha);
+            effect.color = color;
         }
 
         bool TryGetInputStackSprite(OiiaDjPadButtonId id, out Sprite sprite)
