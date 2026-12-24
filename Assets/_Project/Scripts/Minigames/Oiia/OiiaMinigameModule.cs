@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MiniParty.Minigames.Oiia
 {
     /// <summary>
-    /// OIIA 미니게임. T1 빌드업 후 T2에서 SNES 10키 연타.
+    /// OIIA 미니게임. T1 빌드업 후 T2에서 SNES 십자키·ABXY 8키 연타.
     /// </summary>
     public sealed partial class OiiaMinigameModule : MonoBehaviour, IMinigameModule
     {

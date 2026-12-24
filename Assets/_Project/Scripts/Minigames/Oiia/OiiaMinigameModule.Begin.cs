@@ -43,8 +43,6 @@ namespace MiniParty.Minigames.Oiia
             sr.ScoreSum = 0;
             sr.Combo = 0;
             sr.SubPatternMatched = 0;
-            sr.LrGaugeL = 0f;
-            sr.LrGaugeR = 0f;
             ResetPlayerTier(ref sr);
 
             if (!TryGetBinding(i, out SlotUiBindings b))
@@ -53,11 +51,6 @@ namespace MiniParty.Minigames.Oiia
             if (b.WaitingText != null)
                 b.WaitingText.gameObject.SetActive(IsSlotEmptyForUi(i));
 
-            SyncDjPadPlayerIndices(i, b);
-            if (b.DjShoulderButtons != null)
-                b.DjShoulderButtons.SetHeldSyncAllowed(false, false);
-            ClearDjPadHighlights(b);
-            ApplyOiiaLrDjBoxVisualOverrides(b);
             ResetSpotlightAtBegin(i);
             ResetStageBackgroundAtBegin(i);
             ResetSpeakersAtBegin(i);
@@ -65,8 +58,5 @@ namespace MiniParty.Minigames.Oiia
             ResetScorePopups(i);
             ResetInputStacks(i);
         }
-
-        static void ClearDjPadHighlights(SlotUiBindings b) =>
-            SetLrButtonHighlighted(b, highlightL: false, highlightR: false);
     }
 }

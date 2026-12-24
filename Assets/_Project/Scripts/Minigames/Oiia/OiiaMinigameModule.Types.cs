@@ -1,4 +1,3 @@
-using MiniParty.UI.ControllerButtons;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,8 +7,8 @@ namespace MiniParty.Minigames.Oiia
     public sealed partial class OiiaMinigameModule
     {
         /// <summary>
-        /// 디제잉 레이브 10키. 인덱스 = <see cref="DjPadButtonCount"/> 배열 슬롯.
-        /// 순서: A, B, X, Y, L, R, Up, Down, Left, Right.
+        /// 디제잉 레이브 8키. 인덱스 = <see cref="DjPadButtonCount"/> 배열 슬롯.
+        /// 순서: A, B, X, Y, Up, Down, Left, Right.
         /// </summary>
         public enum OiiaDjPadButtonId
         {
@@ -17,12 +16,10 @@ namespace MiniParty.Minigames.Oiia
             B = 1,
             X = 2,
             Y = 3,
-            L = 4,
-            R = 5,
-            Up = 6,
-            Down = 7,
-            Left = 8,
-            Right = 9
+            Up = 4,
+            Down = 5,
+            Left = 6,
+            Right = 7
         }
 
         /// <summary>디제잉 레이브 슬롯 런타임.</summary>
@@ -39,12 +36,6 @@ namespace MiniParty.Minigames.Oiia
 
             /// <summary>개인 티어 게이지. 0~그 티어의 <c>GaugeMax</c>.</summary>
             public float Gauge;
-
-            /// <summary>L 보너스 게이지(십자키 입력으로 충전). 0~<see cref="LrGaugeMax"/>.</summary>
-            public float LrGaugeL;
-
-            /// <summary>R 보너스 게이지(ABXY 입력으로 충전). 0~<see cref="LrGaugeMax"/>.</summary>
-            public float LrGaugeR;
         }
 
         [System.Serializable]
@@ -59,7 +50,6 @@ namespace MiniParty.Minigames.Oiia
 
             [Header("디제잉 박스 (Rave)")]
             public RectTransform DjBoxRoot;
-            public SnesPlayerShoulderButtons DjShoulderButtons;
 
             [Header("점수")]
             public TMP_Text HudScoreText;
@@ -70,10 +60,6 @@ namespace MiniParty.Minigames.Oiia
             [Header("티어 게이지 (DjBox 직속 Gauge_L/R_1~3 · Filled Image)")]
             public Image[] TierGaugeLeft;
             public Image[] TierGaugeRight;
-
-            [Header("L/R 보너스 게이지 (Filled Image)")]
-            public Image LrGaugeL;
-            public Image LrGaugeR;
 
             [Header("서브 패턴 가이드")]
             public TMP_Text SubPatternGuideText;

@@ -1,4 +1,3 @@
-using MiniParty.UI.ControllerButtons;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,7 +17,6 @@ namespace MiniParty.Minigames.Oiia
 
         [Header("디제잉 박스 (Rave)")]
         public RectTransform DjBoxRoot;
-        public SnesPlayerShoulderButtons DjShoulderButtons;
 
         [Header("점수")]
         public TMP_Text HudScoreText;
@@ -29,10 +27,6 @@ namespace MiniParty.Minigames.Oiia
         [Header("티어 게이지")]
         public Image[] TierGaugeLeft;
         public Image[] TierGaugeRight;
-
-        [Header("L/R 보너스 게이지 (Filled Image)")]
-        public Image LrGaugeL;
-        public Image LrGaugeR;
 
         [Header("서브 패턴 가이드")]
         public TMP_Text SubPatternGuideText;
@@ -69,13 +63,10 @@ namespace MiniParty.Minigames.Oiia
                 CatAnimator = CatAnimator,
                 WaitingText = WaitingText,
                 DjBoxRoot = DjBoxRoot,
-                DjShoulderButtons = DjShoulderButtons,
                 HudScoreText = HudScoreText,
                 HudComboText = HudComboText,
                 TierGaugeLeft = TierGaugeLeft,
                 TierGaugeRight = TierGaugeRight,
-                LrGaugeL = LrGaugeL,
-                LrGaugeR = LrGaugeR,
                 SubPatternGuideText = SubPatternGuideText,
                 SpeakerLeft = SpeakerLeft,
                 SpeakerRight = SpeakerRight,
