@@ -332,7 +332,7 @@ AI는 **어떤 경우에도 PC를 조작하지 않는다.** 사용자가 이번 
 | 씬 | 상태 (한 줄) |
 |----|----------------|
 | `MainMenu` | 로비·카탈로그·시작 |
-| `Minigame_O.I.I.A.` | 개인 티어 · 스피커 · 점수 이펙트 · 십자키·ABXY 8키. L/R 제거 **미검증**(2026-12-24) |
+| `Minigame_O.I.I.A.` | 개인 티어 · 스피커 · 점수 이펙트 · 십자키·ABXY 8키 · 입력 스택 · Effect. L/R 제거 **Play 확인**(2026-12-24) |
 | `Minigame_RhythmButtonChallenge` | **1차 완료** · 1P Play 확인 · 유지보수 |
 | `Minigame_CoffinDance` | 시소·어깨 스냅 **Play 검증** · FailFloor·`FailSprite`(2026-11-01) · 바깥 사이드·BGM·쇼케이스(2026-11-02) · 박자·Fail SFX·Fail 카메라·재입장(2026-11-03) · **빌드업·Focus·Phase·제한시간·Fail 점수 정지**(2026-11-04) **Play 확인** |
 | `Minigame_Pigeon` | 비둘기야 먹자. **1P Play 확인**. HP 1인 skip · 2인+ 하위 50% |
@@ -369,7 +369,7 @@ AI는 **어떤 경우에도 PC를 조작하지 않는다.** 사용자가 이번 
 
 ### 지금 포커스
 
-1. **OIIA** — 입력 스택 Effect Play 확인 대기
+1. **OIIA** — Remake2 Play 확인됨. 다음 작업 미정
 
 ### 열린 결정 / 보류
 
