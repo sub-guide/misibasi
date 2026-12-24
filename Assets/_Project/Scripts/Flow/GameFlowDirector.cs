@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 namespace MiniParty.Flow
 {
     /// <summary>
-    /// 메인 메뉴 씬 전용: 로비(JOIN/READY) + 카탈로그 선택 + 미니게임 씬 로드.
+    /// 메인 메뉴 씬 전용: 4인 고정 로비 + 카탈로그 선택 + 미니게임 씬 로드.
     /// ↑/↓·Space는 이 디렉터만. 릴은 PlayStep / PlaySpin.
     /// </summary>
     [DefaultExecutionOrder(50)]
@@ -50,7 +50,7 @@ namespace MiniParty.Flow
         [Header("메뉴 UI 전용")]
         [SerializeField] Canvas menuCanvas;
 
-        [Tooltip("없으면 ↑/↓는 우측 미리보기만. Space 스핀도 없음.")]
+        [Tooltip("없으면 ↑/↓·Space 릴 연출이 없다.")]
         [SerializeField] MainMenuReelController reel;
 
         [Header("슬롯 HUD (4)")]
@@ -88,17 +88,12 @@ namespace MiniParty.Flow
                 return;
             }
 
-            for (var i = 0; i < 4; i++)
-                WireSlotHud(i);
-
             EnsureCatalogPopulatedFallback();
             ClampSelection();
             if (reel != null)
                 reel.BindCatalog(catalog, _selectedCatalogIndex);
 
-            RefreshMenuUi(forceDetail: true);
-
-            RefreshSlotHud();
+            RefreshSlotChecks();
             LogWeakUiAssignmentsOnce();
         }
 
@@ -197,9 +192,6 @@ namespace MiniParty.Flow
 
             partySession = resolved;
             _slots = partySession.Slots;
-
-            for (var i = 0; i < 4; i++)
-                WireSlotHud(i);
         }
 
         bool _loggedUiHints;
@@ -218,7 +210,7 @@ namespace MiniParty.Flow
             }
 
             if (reel == null)
-                Debug.LogWarning("[GameFlowDirector] reel 이 비었습니다. ↑/↓는 우측 미리보기만 갱신합니다.", this);
+                Debug.LogWarning("[GameFlowDirector] reel 이 비었습니다.", this);
 
             if (menuBgmSource == null || ResolveMenuBgmClip() == null)
                 Debug.LogWarning("[GameFlowDirector] 메뉴 BGM AudioSource 또는 AudioClip 이 비었습니다.", this);
@@ -227,25 +219,11 @@ namespace MiniParty.Flow
         void OnEnable()
         {
             SyncSlotsFromPartySession();
-
-            if (_slots != null && enabled && _phase == PartyGamePhase.MainMenu)
-                RefreshSlotHud();
-
-            RefreshSacredLabel();
         }
 
         void OnDestroy()
         {
             StopMenuBgm();
-
-            if (_slots == null)
-                return;
-
-            for (var i = 0; i < 4; i++)
-            {
-                if (_slots[i] != null)
-                    _slots[i].StateChanged -= OnSlotHudModelChanged;
-            }
         }
 
         void Update()
@@ -259,23 +237,8 @@ namespace MiniParty.Flow
 
         void TickMenuLobby()
         {
-            if (partySession != null && _operatorInput.ShiftPressed)
-            {
-                partySession.ToggleSacredMediation();
-                Debug.Log(
-                    partySession.SacredMediation
-                        ? "[GameFlowDirector] 신성한 중재 ON"
-                        : "[GameFlowDirector] 신성한 중재 OFF",
-                    this);
-                RefreshSlotHud();
-                RefreshSacredLabel();
-            }
-
             if (_waitingSpinEnd && (reel == null || !reel.IsSpinning))
-            {
                 _waitingSpinEnd = false;
-                RefreshMenuUi(forceDetail: true);
-            }
 
             if (catalog != null && catalog.Length > 0)
             {
@@ -289,43 +252,30 @@ namespace MiniParty.Flow
                     TryStepCatalog(1);
             }
 
-            for (var i = 0; i < 4; i++)
-            {
-                if (!SlotGamepad.StartPressed(i))
-                    continue;
-
-                PlayerSlotModel s = _slots[i];
-
-                switch (s.State)
-                {
-                    case SlotState.EMPTY:
-                    {
-                        int joinHp = partySession != null ? partySession.StartingHp : 3;
-                        s.TryJoinFromEmpty(joinHp);
-                        break;
-                    }
-                    case SlotState.ACTIVE:
-                    case SlotState.READY:
-                        s.ToggleReady();
-                        break;
-                }
-            }
-
             if (_operatorInput.Confirm && !CatalogLocked())
             {
-                if (CanStartFromMenu())
+                if (string.IsNullOrWhiteSpace(oiiaSceneName))
                 {
-                    if (string.IsNullOrWhiteSpace(oiiaSceneName))
-                    {
-                        Debug.LogError("[GameFlowDirector] oiiaSceneName 이 비었습니다. GameFlowDirector 에 설정하세요.", this);
-                        return;
-                    }
-
-                    StartSelectedMinigame();
+                    Debug.LogError("[GameFlowDirector] oiiaSceneName 이 비었습니다. GameFlowDirector 에 설정하세요.", this);
+                    return;
                 }
+
+                StartSelectedMinigame();
             }
 
-            RefreshSlotHud();
+            RefreshSlotChecks();
+        }
+
+        void RefreshSlotChecks()
+        {
+            for (var i = 0; i < 4; i++)
+            {
+                if (slotPokerHud == null || i >= slotPokerHud.Length || slotPokerHud[i] == null)
+                    continue;
+
+                bool held = BoothUsbSlotInput.AnyHeld(i, SlotGamepad.Get(i));
+                slotPokerHud[i].SetCheckVisible(held);
+            }
         }
 
         bool CatalogLocked()
@@ -352,7 +302,6 @@ namespace MiniParty.Flow
 
             int winner = UnityEngine.Random.Range(0, catalog.Length);
             _selectedCatalogIndex = winner;
-            HideAllPreviews();
 
             reel.PlaySpin(winner);
             _waitingSpinEnd = true;
@@ -369,38 +318,6 @@ namespace MiniParty.Flow
             _selectedCatalogIndex = GameCatalogEntry.WrapIndex(_selectedCatalogIndex + delta, catalog.Length);
             if (reel != null)
                 reel.PlayStep(_selectedCatalogIndex, delta);
-
-            RefreshMenuUi(forceDetail: true);
-        }
-
-        bool SacredMediationOn => partySession != null && partySession.SacredMediation;
-
-        bool CanStartFromMenu()
-        {
-            if (SacredMediationOn)
-            {
-                for (var i = 0; i < 4; i++)
-                {
-                    SlotState st = _slots[i].State;
-                    if (st == SlotState.ACTIVE || st == SlotState.READY)
-                        return true;
-                }
-
-                return false;
-            }
-
-            bool anyReady = false;
-            for (var i = 0; i < 4; i++)
-            {
-                SlotState st = _slots[i].State;
-                if (st == SlotState.ACTIVE)
-                    return false;
-
-                if (st == SlotState.READY)
-                    anyReady = true;
-            }
-
-            return anyReady;
         }
 
         void StartSelectedMinigame()
@@ -427,18 +344,9 @@ namespace MiniParty.Flow
             _sessionPractice = false;
 
             for (var i = 0; i < 4; i++)
-                _playedThisSession[i] = false;
-
-            for (var i = 0; i < 4; i++)
             {
-                PlayerSlotModel s = _slots[i];
-                bool joins = s.State == SlotState.READY ||
-                             (SacredMediationOn && s.State == SlotState.ACTIVE);
-                if (!joins)
-                    continue;
-
                 _playedThisSession[i] = true;
-                s.EnterPlaying();
+                _slots[i].EnterPlaying();
             }
 
             partySession.PrepareRound(_sessionPractice, _playedThisSession);
@@ -473,9 +381,6 @@ namespace MiniParty.Flow
                 PostProcessScoresAndStates(report);
 
             _phase = PartyGamePhase.MainMenu;
-
-            RefreshSlotHud();
-            RefreshMenuUi(forceDetail: true);
         }
 
         void PostProcessScoresAndStates(MinigameSessionReport report)
@@ -485,71 +390,6 @@ namespace MiniParty.Flow
                 return;
 
             ps.FinalizeLobbyAfterMinigame(report);
-        }
-
-        void RefreshMenuUi(bool forceDetail)
-        {
-            if (!forceDetail)
-                return;
-
-            if (catalog == null || catalog.Length == 0)
-                return;
-
-            HideAllPreviews();
-
-            GameCatalogEntry e = catalog[GameCatalogEntry.WrapIndex(_selectedCatalogIndex, catalog.Length)];
-            if (e.preview != null)
-                e.preview.SetActive(true);
-        }
-
-        void HideAllPreviews()
-        {
-            if (catalog == null)
-                return;
-
-            for (var i = 0; i < catalog.Length; i++)
-            {
-                if (catalog[i] != null && catalog[i].preview != null)
-                    catalog[i].preview.SetActive(false);
-            }
-        }
-
-        void RefreshSlotHud()
-        {
-            for (var i = 0; i < 4; i++)
-                FlushSlotHudRow(i);
-        }
-
-        void WireSlotHud(int i)
-        {
-            _slots[i].StateChanged -= OnSlotHudModelChanged;
-
-            _slots[i].StateChanged += OnSlotHudModelChanged;
-        }
-
-        void OnSlotHudModelChanged(PlayerSlotModel model, SlotState prev, SlotState next)
-        {
-            FlushSlotHudRow(model.Index);
-        }
-
-        void FlushSlotHudRow(int i)
-        {
-            if (slotPokerHud == null || i < 0 || i >= slotPokerHud.Length || slotPokerHud[i] == null)
-                return;
-
-            if (_slots == null || i >= _slots.Length)
-                return;
-
-            int startHp = partySession != null ? partySession.StartingHp : 3;
-            slotPokerHud[i].Apply(_slots[i], startHp, SacredMediationOn);
-        }
-
-        void RefreshSacredLabel()
-        {
-            if (menuCanvas == null)
-                return;
-
-            SacredMediationBanner.Sync(menuCanvas.transform, SacredMediationOn);
         }
 
         void EnsureCatalogPopulatedFallback()

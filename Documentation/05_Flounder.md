@@ -57,7 +57,7 @@
 
 ### 흐름 (연습 없음)
 
-1. 메인 메뉴 READY → 운영자 Enter → `PrepareRound(false)` → `Minigame_Flounder` 로드.
+1. 메인 메뉴 운영자 Enter → `PrepareRound(false)` → `Minigame_Flounder` 로드. 4명 모두 참가.
 2. **StartDonation**: 참가 슬롯 중 누군가 ↑/↓ 입력 → `startDonationDelayAfterInputSeconds`(**0.65**초) 뒤 중앙 시작 후원창(이미지 + 「모든 플레이어에게 후원!」 + `centerTaglineText`). 창 표시 `centerPopupSeconds` **7**초, 페이드 `fadeSeconds` **0.3**. 음원: intro(`BGM_[cut_3sec]`) → TTS(`광어_tts`).
 3. **Countdown**: `5-4-3-2-1-START!` (`stepSeconds` **1** · START 표시 **0.35**초). 시작과 동시에 `countdownBgmClip`(`BGM_[cut_30sec]`, 카운트 5초 + 플레이 25초 분량) 재생.
 4. **Playing**: 25초 연타. `Timer`에 남은 초.
@@ -92,7 +92,7 @@
 
 ### HP
 
-- **1인 안 깎음**. **2인 이상** 하위 50%(2→1, 3→1, 4→2). 컷 점수 없음. 동점은 낮은 `playerIndex`가 아래. Results `HpProcess`에서만 −1 (`FlounderHpLossRules`, Pigeon과 동일 규칙).
+- `FlounderHpLossRules`가 리포트에만 채운다. Result는 HP를 깎지 않는다.
 
 ---
 

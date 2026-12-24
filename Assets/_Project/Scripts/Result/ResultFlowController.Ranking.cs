@@ -22,7 +22,6 @@ namespace MiniParty.Result
             if (_practice)
             {
                 ApplyPracticeRankingSkip();
-                _phase = ResultPhase.HpProcess;
                 yield break;
             }
 
@@ -46,8 +45,7 @@ namespace MiniParty.Result
                     yield return new WaitForSecondsRealtime(rankingRevealIntervalSeconds);
             }
 
-            _phase = ResultPhase.HpProcess;
-            Debug.Log("[ResultFlowController] 2단계 RankingReveal 완료. (3단계 HpProcess 예정)");
+            Debug.Log("[ResultFlowController] 2단계 RankingReveal 완료.");
         }
 
         void EnsureRanksComputed()
@@ -88,11 +86,7 @@ namespace MiniParty.Result
                     ? _report.FinalScore[slot]
                     : 0;
 
-                bool hpLost = _report?.HpLostThisSession != null &&
-                              slot < _report.HpLostThisSession.Length &&
-                              _report.HpLostThisSession[slot];
-
-                view.RevealRanking(group.Rank, score, practice: false, hpLost);
+                view.RevealRanking(group.Rank, score, practice: false);
             }
         }
 

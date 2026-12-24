@@ -8,7 +8,7 @@ namespace MiniParty.Result
 {
     /// <summary>
     /// Result 씬 연출 상태 머신.
-    /// Intro → 등수 공개 → HP 연출 → GAME OVER → Ready
+    /// Intro → 등수 공개 → Enter 복귀
     /// </summary>
     public sealed partial class ResultFlowController : MonoBehaviour
     {
@@ -47,32 +47,11 @@ namespace MiniParty.Result
             }
 
             _practice = session.LastPractice;
-            bool[] mask = session.LastPlayedMask;
             for (var i = 0; i < 4; i++)
-                _playedMask[i] = mask != null && i < mask.Length && mask[i];
-
-            for (var i = 0; i < 4; i++)
-                _willGameOver[i] = false;
+                _playedMask[i] = true;
 
             ResolveSlotViews();
-            ApplySacredMediationPresentation();
             StartCoroutine(CoRunFlow());
-        }
-
-        void ApplySacredMediationPresentation()
-        {
-            if (_session == null || !_session.SacredMediation)
-                return;
-
-            if (slotViews != null)
-            {
-                for (var i = 0; i < slotViews.Length; i++)
-                    slotViews[i]?.SetCardsSuppressed(true);
-            }
-
-            var canvasGo = GameObject.Find("Result_Canvas");
-            if (canvasGo != null)
-                SacredMediationBanner.Sync(canvasGo.transform, true);
         }
 
         void ResolveSlotViews()
@@ -128,8 +107,6 @@ namespace MiniParty.Result
 
             yield return CoIntroFade();
             yield return CoRankingReveal();
-            yield return CoHpProcess();
-            yield return CoGameOverSequence();
             yield return CoReadyPhase();
         }
 
@@ -151,19 +128,7 @@ namespace MiniParty.Result
                 if (view == null)
                     continue;
 
-                if (!_playedMask[i])
-                {
-                    view.SetEmptySlotLook();
-                    continue;
-                }
-
                 view.SetupIntro(i, participated: true);
-
-                if (_session?.Slots != null)
-                {
-                    int maxHp = _session.StartingHp;
-                    view.SetHp(_session.Slots[i].HP, maxHp);
-                }
             }
         }
 

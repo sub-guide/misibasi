@@ -57,5 +57,24 @@ namespace MiniParty.Input
 
             return fromPad;
         }
+
+        /// <summary>부스 스틱·버튼 중 하나라도 누르고 있으면 true.</summary>
+        public static bool AnyHeld(int slotIndex, Joystick pad)
+        {
+            if (IsPathHeld(slotIndex, pad, BoothUsbGamepadLayout.StickUp) ||
+                IsPathHeld(slotIndex, pad, BoothUsbGamepadLayout.StickDown) ||
+                IsPathHeld(slotIndex, pad, BoothUsbGamepadLayout.StickLeft) ||
+                IsPathHeld(slotIndex, pad, BoothUsbGamepadLayout.StickRight) ||
+                IsPathHeld(slotIndex, pad, BoothUsbGamepadLayout.Select) ||
+                IsPathHeld(slotIndex, pad, BoothUsbGamepadLayout.Start) ||
+                IsPathHeld(slotIndex, pad, BoothUsbGamepadLayout.FaceY) ||
+                IsPathHeld(slotIndex, pad, BoothUsbGamepadLayout.FaceA) ||
+                IsPathHeld(slotIndex, pad, BoothUsbGamepadLayout.FaceB) ||
+                IsPathHeld(slotIndex, pad, BoothUsbGamepadLayout.ShoulderL) ||
+                IsPathHeld(slotIndex, pad, BoothUsbGamepadLayout.ShoulderR))
+                return true;
+
+            return PrimaryTriggerIsHeld(slotIndex, pad);
+        }
     }
 }

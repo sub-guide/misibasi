@@ -20,12 +20,12 @@
 | 항목 | 현재 규약 |
 |------|-----------|
 | 이름 | 표시명 **스톱워치**. 기술명 `TimeChallenge`, ID `time_challenge`. 요청 초안의 `TimeChallange` 철자는 사용하지 않기로 확정 |
-| 시작 | READY·운영자 Enter로 진입. 안내와 카운트다운 후 시계가 **자동 시작** |
+| 시작 | 메인 Enter로 진입. 4명 참가. 안내와 카운트다운 후 시계가 **자동 시작** |
 | 정지 | Face A 한 번. 먼저 멈춘 사람의 기록도 참가자 전원 정지 또는 타임아웃까지 가려짐 |
 | 시계 표시 | `03:00`은 **3초 00**, 분:초 형식이 아님 |
 | 라운드 결과 | 게임 안 기록 공개·점수 상승·적중 영상은 중간 연출. 최종 결과창은 공통 `Results` |
 | 키보드 | 원본 숫자 6~9·숫자패드 6~9 제거. 공통 Ctrl 토글 후 **1P 숫자패드 5** |
-| 참가자 | `PartySession`의 PLAYING 슬롯만 참가. 참가자가 없으면 경고 후 시작하지 않음. 가짜 1P 폴백 제거 |
+| 참가자 | 항상 4명. `PartySession` 슬롯이 PLAYING이면 참가. 가짜 1P 폴백 없음 |
 | 디버그 | `debugForce1PRound1Perfect = 0`. 에디터·Development Build에서 Backspace는 1P 기록을 그 라운드 목표와 같게 만든다. 단독 가짜 참가 모드는 없음 |
 | 영상 | `VideoClip`·`VideoPlayer`·오디오·RenderTexture를 씬에 직접 연결. StreamingAssets URL 폴백 없음 |
 
@@ -44,7 +44,7 @@
 | STOP | `BoothUsbGamepadLayout.FaceA` → `BoothUsbSlotInput.WasPathPressed` | Running 중 해당 참가자의 첫 입력으로 기록 확정 |
 | 누름 연출 | 같은 경로의 `IsPathHeld` | 책상 버튼이 아래로 눌리고 Y축 축소·틴트 적용 |
 | 개발 키보드 | 공통 Ctrl 토글 → 1P 숫자패드 5 | Face A와 같은 경로 |
-| 운영자 시작 | MainMenu READY → Enter | `GameFlowDirector`가 새 씬 로드 |
+| 운영자 시작 | MainMenu Enter | `GameFlowDirector`가 새 씬 로드. 4명 PLAYING |
 | 조기 종료 | Escape 또는 `RequestEarlyExit` | 공통 퇴장 후 지금까지 합산한 점수 보고 |
 | 디버그 적중 | Backspace · Editor·Development Build · **1P만** | Running 중 1P 시계가 이미 시작됐으면 그 라운드 기록을 목표 시간과 같게 확정. 이미 STOP했어도 기록을 목표로 덮어쓴다 |
 | 운영자 점수 | 키보드 `1`~`4` / 키패드 `1`~`4` | 참가 슬롯 합산에 이번 라운드 1위 점수(1000, 3라운드 2000). 정확 적중 2배는 없음. 디버그 ON이면 키패드 4 제외 |
@@ -78,7 +78,7 @@
 
 - **1인 감점 없음**. 2인 이상 하위 절반만 1 HP: **2→1명, 3→1명, 4→2명**.
 - 합산 저점수부터 선택하며 동점이면 낮은 `playerIndex`부터 감점 대상.
-- `TimeChallengeHpLossRules`가 `HpLostThisSession`만 채운다. 실제 HP는 **Results의 HpProcess**에서만 감소.
+- `TimeChallengeHpLossRules`가 `HpLostThisSession`만 채운다. Result는 HP를 깎지 않는다.
 - 원본의 3·4등 및 공동 3등 예외 규칙은 제거.
 
 ---

@@ -311,7 +311,7 @@ AI는 **어떤 경우에도 PC를 조작하지 않는다.** 사용자가 이번 
 ## 4. 핵심 아키텍처 및 하드웨어 (초단 요약)
 
 ```text
-[로비] PartySession (DontDestroyOnLoad, HP·연승·슬롯 0~3)
+[로비] PartySession (DontDestroyOnLoad, 4인 고정·슬롯 0~3)
          ↕ SyncSlotsFromPartySession
        GameFlowDirector (메인 UI, 카탈로그, 씬 로드)
          ↓ LoadScene
@@ -325,20 +325,20 @@ AI는 **어떤 경우에도 PC를 조작하지 않는다.** 사용자가 이번 
 - **입력**: 운영자 `OperatorInputService`(키보드 ↑↓·Enter) · 게임 중 점수 `OperatorScoreGrantInput`(숫자 1~4, 성공 1회분) · 플레이어 `SlotGamepad` → `Joystick.all[i]` · 개발 `DeveloperKeyboardGamepadDebug`(`Ctrl` 토글 1P).
 - **부스 USB 버튼**은 반드시 `BoothUsbGamepadLayout` 상수·`03_Booth_USB_Controller_매핑.md` 를 거침.  
   OIIA: SNES **십자키·ABXY 8키** 정답 연타. L/R은 쓰지 않음 (`05_OIIA.md` §5).
-- **연습 → 본게임** 경로는 구현된 미니게임에 없다. 메인 Enter → 바로 본게임 (`05_Pigeon.md` · `05_Rhythm_Button_Challenge.md` · `05_OIIA.md` · `05_Coffin_Dance.md`). HP는 **Result 씬에서만** −1.
+- **연습 → 본게임** 경로는 구현된 미니게임에 없다. 메인 Enter → 바로 본게임, **항상 4명** (`05_Pigeon.md` · `05_Rhythm_Button_Challenge.md` · `05_OIIA.md` · `05_Coffin_Dance.md`). Result는 HP를 깎지 않는다.
 
 **주요 씬** (Build Settings·Inspector 문자열 = 파일명과 동일):
 
 | 씬 | 상태 (한 줄) |
 |----|----------------|
-| `MainMenu` | 로비·카탈로그·시작 |
+| `MainMenu` | 4인 고정 로비·중앙 릴·하단 Check·Enter 시작 |
 | `Minigame_O.I.I.A.` | 개인 티어 · 스피커 · 점수 이펙트 · 십자키·ABXY 8키 · 입력 스택 · Effect. L/R 제거 **Play 확인**(2026-12-24) |
 | `Minigame_RhythmButtonChallenge` | **1차 완료** · 1P Play 확인 · 유지보수 |
 | `Minigame_CoffinDance` | 시소·어깨 스냅 **Play 검증** · FailFloor·`FailSprite`(2026-11-01) · 바깥 사이드·BGM·쇼케이스(2026-11-02) · 박자·Fail SFX·Fail 카메라·재입장(2026-11-03) · **빌드업·Focus·Phase·제한시간·Fail 점수 정지**(2026-11-04) **Play 확인** |
 | `Minigame_Pigeon` | 비둘기야 먹자. **1P Play 확인**. HP 1인 skip · 2인+ 하위 50% |
 | `Minigame_Flounder` | 물 만난 광어(팀원 제작, 2026-11-04 합침). HP는 Pigeon과 동일. **Play 확인** |
 | `Minigame_TimeChallenge` | 스톱워치. 3라운드 시간 맞추기 · 공통 종료 · HP는 Pigeon과 동일. **Play 확인** |
-| `Results` | 등수·HP·GAME OVER · 복귀 |
+| `Results` | 등수·점수 · Enter 복귀 |
 
 ---
 
@@ -369,7 +369,7 @@ AI는 **어떤 경우에도 PC를 조작하지 않는다.** 사용자가 이번 
 
 ### 지금 포커스
 
-1. **OIIA** — Remake2 Play 확인됨. 다음 작업 미정
+1. **메인 슬롯 Check** — 입력 held 동안만 활성. Play 확인 대기
 
 ### 열린 결정 / 보류
 
@@ -380,7 +380,7 @@ AI는 **어떤 경우에도 PC를 조작하지 않는다.** 사용자가 이번 
 | C-10 `debugRouteAllToOiia` | **보류** | 출시 전 false + id별 씬 분기. 현재 false 운용 |
 | OIIA `sessionEndClip` | 의도적 미연결 | 연결 여부 **미결정**. `buzzClip` 필드는 삭제 |
 | OIIA HP 컷 `HpLowScoreThreshold` | **보류** | 8000 유지. L/R 보너스 제거 뒤 Play 후 조정 |
-| Result `rankRevealClip` / `hpHitClip` | **보류** | Results 리메이크 범위 밖. 연결 여부 미정 |
+| Result `rankRevealClip` | **보류** | Results 리메이크 범위 밖. 연결 여부 미정 |
 | 관짝춤 `failFloorPenaltyScore` | **보류** | Play 검증에서 점수 수치는 나중 |
 | 메인 미리보기 원본 `.gif` | **미결정** | mp4 전환 후 `Mainmenu, Result/Gifs/*.gif` 삭제 여부 |
 ---

@@ -222,15 +222,14 @@ C#은 `ExtensionBlend`만 호출한다. `PallbearerPose.controller`의 Jump 상�
 
 ### HP (`CoffinDanceHpLossRules`)
 
-- **1인**: 총점 `< hpLowScoreThreshold`(기본 **3000**) → HP −1
-- **2인 이상**: 하위 50%만 −1
-- 참가자: `mainDurationSeconds` 만료 시점 점수로 순위 (`_participatedMask` 유지). 판 중 탈락 없음.
+- `CoffinDanceHpLossRules`가 리포트에만 채운다. Result는 HP를 깎지 않는다.
+- 참가자: 항상 4명. `mainDurationSeconds` 만료 시점 점수로 순위. 판 중 탈락 없음.
 
 ---
 
 ## 8. 입장
 
-메인 메뉴 READY 후 운영자 Enter → `PrepareRound(false)` → 씬 로드 → `Begin`. **빌드업**(`buildUpDurationSeconds`, OIIA T1과 같음) 후 `mainDurationSeconds` 본게임. 씬 안 연습·READY 대기·`TakeCoffinDanceNextRoundIsPractice` 는 **제거**(2026-10-29).
+메인 메뉴 운영자 Enter → `PrepareRound(false)` → 씬 로드 → `Begin`. 4명 모두 참가. **빌드업**(`buildUpDurationSeconds`, OIIA T1과 같음) 후 `mainDurationSeconds` 본게임. 씬 안 연습·READY 대기·`TakeCoffinDanceNextRoundIsPractice` 는 **제거**(2026-10-29).
 
 **빌드업**: `CdFlowState.BuildUp` — 공용 `buildUpRect`만 활성 · anchored X **996.78 → −996.5** 등속. **그 외 UI 비활성** — `Canvas_Shared`에서 BuildUp 형제(`MainTimer`·`FadeOverlay` 등) · 슬롯 `Canvas_SlotUI_*` 전부. 끝나면 복구 후 `Playing`. **Play 확인**(2026-11-04). `buildUpDurationSeconds` **0** 또는 Rect 비우면 생략.
 

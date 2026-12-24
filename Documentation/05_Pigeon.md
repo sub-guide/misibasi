@@ -26,7 +26,7 @@
 | 화면 | **4인 공용 단일 화면**. Orthographic 1대. 좌표는 카메라 Size **540** · `PlayField` `(960, 540)` |
 | 쪽기 | 화면 밖에서 날아오는 `Peck_P*` **아님**. `Cursor_P*` 자식 `Pigeon` |
 | 판정 | **커서 ↔ 바닥 면 더미** 겹침. 비둘기는 판정 안 함 |
-| 레디 | 씬 안 커서 흰색 레디 **없음**. 메인 메뉴 JOIN/READY만 |
+| 레디 | 씬 안 커서 흰색 레디 **없음**. 메인 Enter로 4명 시작 |
 | 연습 | **없음**. `IsPractice == false` 로 진입. OIIA·관짝춤과 다름 |
 | `NoodlePosition` | 매 쏟기 화면 안 무작위. 면 부모 아님. 컵은 자식이라 같이 이동 |
 | 영어 식별 | 씬·폴더 **Pigeon**. 표시명 **비둘기야 먹자** |
@@ -80,10 +80,10 @@
 
 프로젝트 기본(연습→본)의 **Pigeon 예외**.
 
-- 메인 메뉴에서 참가자가 READY → 운영자 Enter → `PrepareRound(false)` → `Minigame_Pigeon` 로드.
+- 메인 메뉴 운영자 Enter → `PrepareRound(false)` → `Minigame_Pigeon` 로드. 4명 모두 참가.
 - 씬 `Begin` 시점이 곧 본게임: 쏟기·쪽기. 점수는 `_score`와 `Score_P*` `{n}점`. 씬 안 Start 레디·`Begin` 재호출 없음.
 - 제한시간 **30초**(`roundDuration`). 빨강 `roundTimerFill.fillAmount` = 경과/30. 하양 `roundTimerBuffer`는 그보다 앞선 로드 초/30. 글자 `roundTimerLabel`은 `0:00/0:30`에서 시작해 초마다 올라가고, 끝나면 `0:30/0:30`. `Circle` Anchored X는 같은 시간 비율로 **`-900`에서 `900`**. Y는 유지. 0초 → 쪽기 중단 · `FadeOverlay` Fade Out → `Results`.
-- HP −1: **1인 안 깎음**. **2인 이상** 하위 50%(2→1, 3→1, 4→2). 컷 점수 없음. 미니게임 안이 아니라 Results `HpProcess`.
+- HP 규칙은 `PigeonHpLossRules`가 리포트에만 채운다. Result는 HP를 깎지 않는다.
 
 ### 예외
 

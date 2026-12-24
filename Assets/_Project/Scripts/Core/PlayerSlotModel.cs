@@ -10,7 +10,7 @@ namespace MiniParty.Core
         public int Index { get; }
         public int ControllerIndex => Index;
 
-        public SlotState State { get; private set; } = SlotState.EMPTY;
+        public SlotState State { get; private set; } = SlotState.ACTIVE;
 
         public int HP { get; private set; }
         public int WinStreak { get; private set; }
@@ -27,28 +27,16 @@ namespace MiniParty.Core
         public bool IsOccupied =>
             State is SlotState.ACTIVE or SlotState.READY or SlotState.PLAYING or SlotState.RESULT or SlotState.GAMEOVER;
 
-        /// <summary>연습 라운드 종료 후 로비 복귀. HP가 있으면 ACTIVE.</summary>
+        /// <summary>연습 라운드 종료 후 로비 복귀. 항상 ACTIVE.</summary>
         public void ResetToLobbyAfterMinigame()
         {
-            if (HP <= 0)
-            {
-                TransitionToEmpty();
-                return;
-            }
-
-            SetActiveIfParticipating();
+            ReturnToActive();
         }
 
-        /// <summary>본게임 Result 이후 메인 복귀. HP≤0만 EMPTY, 생존자는 참가 유지(ACTIVE).</summary>
+        /// <summary>본게임 Result 이후 메인 복귀. 항상 ACTIVE.</summary>
         public void ReturnToMainMenuAfterRound()
         {
-            if (HP <= 0)
-            {
-                TransitionToEmpty();
-                return;
-            }
-
-            SetActiveIfParticipating();
+            ReturnToActive();
         }
 
         /// <summary>탈락·퇴장 슬롯. HP·연승은 유지하며 JOIN 시 초기화한다.</summary>
@@ -77,13 +65,9 @@ namespace MiniParty.Core
             return true;
         }
 
-        void SetActiveIfParticipating()
+        void ReturnToActive()
         {
-            if (State is SlotState.ACTIVE or SlotState.READY)
-                return;
-
-            if (State is not (
-                SlotState.PLAYING or SlotState.RESULT or SlotState.GAMEOVER))
+            if (State == SlotState.ACTIVE)
                 return;
 
             SlotState prev = State;

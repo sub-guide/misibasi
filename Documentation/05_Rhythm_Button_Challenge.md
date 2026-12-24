@@ -64,7 +64,7 @@ Input 구간·해당 박 윈도우가 열린 참가 슬롯만 읽는다. Reveal�
 프로젝트 기본(연습→본)의 **RBC 예외**. Pigeon과 같음.
 
 ```
-메인 JOIN/READY/Enter → PrepareRound(false) → Minigame_RhythmButtonChallenge
+메인 Enter → PrepareRound(false) → Minigame_RhythmButtonChallenge (4명 참가)
   → (`preIntroDelaySeconds`) → Intro 8박 (입력 없음)
   → Stage 1 Reveal → Stage 1 Input → Stage 2 Reveal → …
   → … Stage 5 Reveal → Stage 5 Input
@@ -125,10 +125,7 @@ Input 구간·해당 박 윈도우가 열린 참가 슬롯만 읽는다. Reveal�
 
 플레이에 쓰이는 값은 씬 저장값이다. 이론 최대 = `5 × (8×100 + 300)` = **5,500**.
 
-HP (`RhythmButtonChallengeHpLossRules`, Result에서만 −1, Pigeon과 동일 취지):
-
-- **1인**: HP 감소 없음.
-- **2인 이상**: 점수 **하위 50%**만 −1 (2→1, 3→1, 4→2). 저점수 컷 없음.
+HP (`RhythmButtonChallengeHpLossRules`): 리포트에만 채운다. Result는 HP를 깎지 않는다.
 
 ### 판정 UI
 

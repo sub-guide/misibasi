@@ -36,9 +36,8 @@
 - 빌드업이 끝난 뒤 연타 동안 십자키·ABXY 8키를 최대한 많이 누른다. 게이지를 채워 개인 티어를 올린다.
 - 입력마다 스피커·가이드·떼창이 반응한다.
 - 종료 후 점수가 높을수록 Result 등수가 높다.
-- HP (`OiiaHpLossRules`): 최종 점수 ≤ **8000**, 또는 참가 2명 이상일 때 하위 50%(2→1, 3→1, 4→2). Result에서만 HP −1. HP 0 → GAME OVER.
-- HP 컷 8000은 조정 보류 (`Project_Master_Context.md` §6).
-- 씬 안 연습 없음. 메인 JOIN/READY/Enter 후 바로 본게임.
+- 항상 4명 참가. 메인 Enter 후 바로 본게임. 씬 안 연습 없음.
+- HP (`OiiaHpLossRules`): 리포트에만 채운다. Result는 HP를 깎지 않는다.
 
 ---
 
@@ -65,7 +64,7 @@ BGM은 빌드업을 포함해 라운드가 돌아가는 동안 재생된다. 시
 
 ## 3. 화면
 
-데이터는 `PartySession` 플레이어 0~3. 화면은 세로 4분할 (왼쪽이 1P). 씬 `Minigame_O.I.I.A..unity` · `Panel_O.I.I.A._4Way`. 슬롯 루트 `RectMask2D`로 옆 슬롯을 자른다. 비참가는 `WAITING`.
+데이터는 `PartySession` 플레이어 0~3. 화면은 세로 4분할 (왼쪽이 1P). 씬 `Minigame_O.I.I.A..unity` · `Panel_O.I.I.A._4Way`. 슬롯 루트 `RectMask2D`로 옆 슬롯을 자른다. 4인 고정이라 4칸 모두 플레이한다.
 
 | 이름 | 역할 |
 |------|------|

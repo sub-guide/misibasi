@@ -36,16 +36,6 @@ namespace MiniParty.Flow
 
         public int StartingHp => startingHp;
 
-        public const string SacredMediationDisplayName = "신성한 중재";
-
-        /// <summary>메인 메뉴 Shift 토글. 레디 없이 운영자 Enter 로 진행하고, 체력은 줄지 않는다.</summary>
-        public bool SacredMediation { get; private set; }
-
-        public void ToggleSacredMediation()
-        {
-            SacredMediation = !SacredMediation;
-        }
-
         bool _lastPractice;
         readonly bool[] _lastPlayed = new bool[4];
 
@@ -72,37 +62,13 @@ namespace MiniParty.Flow
 
             for (var i = 0; i < 4; i++)
             {
-                if (!WasParticipantInLastRound(i))
-                    continue;
-
                 PlayerSlotModel s = _slots[i];
 
                 if (_lastPractice)
-                {
-                    if (s.State is SlotState.PLAYING or SlotState.GAMEOVER)
-                        s.ResetToLobbyAfterMinigame();
-
-                    continue;
-                }
-
-                bool lostHp = report?.HpLostThisSession != null &&
-                              i < report.HpLostThisSession.Length &&
-                              report.HpLostThisSession[i];
-
-                if (!lostHp)
-                    s.IncrementWinStreak();
-
-                s.ReturnToMainMenuAfterRound();
+                    s.ResetToLobbyAfterMinigame();
+                else
+                    s.ReturnToMainMenuAfterRound();
             }
-        }
-
-        bool WasParticipantInLastRound(int index)
-        {
-            if (_lastPlayed[index])
-                return true;
-
-            SlotState st = _slots[index].State;
-            return st is SlotState.PLAYING or SlotState.RESULT or SlotState.GAMEOVER;
         }
 
         void EnsureSlotsAllocated()
@@ -139,7 +105,7 @@ namespace MiniParty.Flow
         {
             _lastPractice = practice;
             for (var i = 0; i < 4; i++)
-                _lastPlayed[i] = i < playedMask.Length && playedMask[i];
+                _lastPlayed[i] = true;
         }
 
         /// <summary>미니게임 씬에서 완료 시 호출 → 메인 씬 로드 (레거시·디버그용).</summary>
