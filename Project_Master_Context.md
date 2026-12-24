@@ -332,7 +332,7 @@ AI는 **어떤 경우에도 PC를 조작하지 않는다.** 사용자가 이번 
 | 씬 | 상태 (한 줄) |
 |----|----------------|
 | `MainMenu` | 4인 고정 로비·중앙 릴·하단 Check·Enter 시작 |
-| `Minigame_O.I.I.A.` | 개인 티어 · 점수 이펙트 · 십자키·ABXY 8키 · 입력 스택 · Effect. L/R 제거 **Play 확인**(2026-12-24). 스피커 제거 **Play 미검증** |
+| `Minigame_O.I.I.A.` | 개인 티어 · 점수 이펙트 · 십자키·ABXY 8키 · 입력 스택 · Effect. L/R 제거 · 스피커 제거 **Play 확인**(2026-12-24) |
 | `Minigame_RhythmButtonChallenge` | **1차 완료** · 1P Play 확인 · 유지보수 |
 | `Minigame_CoffinDance` | 시소·어깨 스냅 **Play 검증** · FailFloor·`FailSprite`(2026-11-01) · 바깥 사이드·BGM·쇼케이스(2026-11-02) · 박자·Fail SFX·Fail 카메라·재입장(2026-11-03) · **빌드업·Focus·Phase·제한시간·Fail 점수 정지**(2026-11-04) **Play 확인** |
 | `Minigame_Pigeon` | 비둘기야 먹자. **1P Play 확인**. HP 1인 skip · 2인+ 하위 50% |
@@ -369,8 +369,7 @@ AI는 **어떤 경우에도 PC를 조작하지 않는다.** 사용자가 이번 
 
 ### 지금 포커스
 
-1. **OIIA 스피커 제거** — 코드·슬롯 `Spekers`·씬 `SpeakerText` 삭제. Play 확인 대기
-2. **메인 슬롯 Check** — 입력 held 동안만 활성. Play 확인 대기
+1. **메인 슬롯 Check** — 입력 held 동안만 활성. Play 확인 대기
 
 ### 열린 결정 / 보류
 
