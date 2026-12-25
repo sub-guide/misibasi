@@ -23,6 +23,7 @@ namespace MiniParty.Minigames.RhythmButtonChallenge
             TickSlotShakes();
             TickDecorationLoopShake();
             TickOutlineFades();
+            TickOxPulses();
         }
 
         public void RequestEarlyExit()

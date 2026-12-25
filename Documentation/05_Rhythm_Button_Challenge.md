@@ -1,6 +1,6 @@
 # 05_Rhythm_Button_Challenge
 
-> **문서 기준일**: 2026-09-18 — **1차 완료**(유지보수). 1P·에디터 단독 **Play 확인**. 버그fix 외 신규 작업 없음. 24박 클립 미사용.  
+> **문서 기준일**: 2026-12-25 — 리메이크2 마무리. O/X·O 펄스·점수 글자 색 **Play 확인**. 24박 클립 미사용.  
 > 씬·프리팹 조립은 에디터 작업(채팅 Step-by-Step). 본 문서에는 에디터 클릭 절차를 두지 않는다.
 
 ---
@@ -9,7 +9,7 @@
 
 | 영역 | 상태 | 비고 |
 |------|------|------|
-| **전체** | **1차 완료** | 버그 없으면 개발 중단. 후속은 fix·부스 2~4P |
+| **전체** | **리메이크2 마무리** | 점수 글자 색 · 칸 O/X · O 펄스 **Play 확인**(2026-12-25). 이후는 fix |
 | 목표 기획 | **확정** | 무페이즈 5스테이지 · 연습 없음 · 성공/실패 · 4×2 · 슬롯 Outline 1개(최신) |
 | C# (`IMinigameModule`) | **Play 확인** | bias · Icon Reveal · shake · HP 1P skip. 한 박 첫 입력 |
 | 메뉴 카탈로그·씬 로드 | **Play 확인** | MainMenu · `scorePanels`·`playerSlots` 등 |
@@ -24,7 +24,7 @@
 | 이 문서 | **목표 스펙**. 구 5단 판정·페이즈2·SPEED UP은 **폐기** |
 | 레포 플레이 | **Play 확인**(2026-09-18). 1P·에디터 단독 범위 **완료**. 2~4P 부스 다패드는 **미검증** |
 | 보드 | 목표 **4열×2행**. 구씬은 가로 1줄 8칸 |
-| 판정 그림 | 보드 칸 위 이펙트 **없음**. 슬롯 테두리만 |
+| 판정 그림 | Input 판정 때 칸마다 플레이어별 `Np_O` / `Np_X`. 슬롯 테두리 깜박임도 유지 |
 | 연습 | **없음** (Pigeon과 같은 기획 예외). 미완성이 아님 |
 | 페이즈 | **게임 페이즈 없음**. 오브젝트 `Phase`는 스테이지 HUD `n/5` |
 | HUD | `Phase` TMP `{n}/5` |
@@ -129,7 +129,27 @@ HP (`RhythmButtonChallengeHpLossRules`): 리포트에만 채운다. Result는 HP
 
 ### 판정 UI
 
-보드 칸의 Judgment Image · 성공 이펙트 **없음**.
+`Square` 프리팹 칸마다 플레이어별 마크가 있다. `RhythmButtonChallengeBoardCellBindings`의 `Mark1O`~`Mark4X`.
+
+| 오브젝트 | 위치 | 스프라이트 |
+|----------|------|------------|
+| `1p_O` / `1p_X` | 좌상 | O `Judgment_OX_0` · X `Judgment_OX_1` |
+| `2p_O` / `2p_X` | 우상 | 같음 |
+| `3p_O` / `3p_X` | 좌하 | 같음 |
+| `4p_O` / `4p_X` | 우하 | 같음 |
+
+- Begin · Intro · Reveal 시작: 8칸 O/X 전부 Off.
+- Input에서 그 박 성공: 해당 칸의 그 플레이어 `Np_O` On, `Np_X` Off. **O만** 크기 펄스 1회. `localScale` `1` → `oxPulseScale` → `1`. 전반에 커지고 후반에 돌아온다.
+- Input에서 오답 또는 박 종료까지 무입력: `Np_X` On, `Np_O` Off. X는 펄스 없음.
+- 그 스테이지 Input 8박 동안 이미 판정된 칸의 마크는 유지. 다음 Reveal에서 전부 Off. 끌 때 O 스케일은 `1`로 되돌린다.
+- 운영자 숫자 1~4 점수 부여는 O/X를 바꾸지 않는다. 비참가 슬롯 마크는 켜지 않는다.
+
+| 필드 | 코드 기본 | 씬 저장값 |
+|------|-----------|-----------|
+| `oxPulseSeconds` | 0.15 | **0.15** |
+| `oxPulseScale` | 1.25 | **1.25** |
+
+`oxPulseSeconds`가 0 이하면 펄스 없이 스케일 1.
 
 `PlayerSlot` / `1P`~`4P`: Unity `Outline` **슬롯당 1개**.
 
@@ -139,6 +159,15 @@ HP (`RhythmButtonChallengeHpLossRules`): 리포트에만 채운다. Result는 HP
 검정으로 **즉시 바꾸지 않음**. 다음 박 판정이 나오면 그 색부터 페이드를 다시 시작한다. 비참가 슬롯은 숨김(Pigeon과 같은 취지).
 
 `RhythmButtonChallengeScorePanelBindings`: `ScoreText` · `PopupSuccess` · `PopupFail` · `PopupBonus`(Animator). 모듈 `scorePanels[4]`. 성공/실패/8박 보너스 시 해당 Animator `ScoreEffect` 재생. TMP 문구는 에디터. `scorePopupVisibleSeconds`.
+
+점수 글자 `P1_Score`~`P4_Score` 색은 씬 값이다. 코드는 `{n}점`만 넣고 색을 바꾸지 않는다. 칸 배경·평소 Outline·팝업 글자 색은 그대로다.
+
+| 슬롯 | `m_fontColor` |
+|------|----------------|
+| `P1_Score` | `(0.78431374, 0, 0)` |
+| `P2_Score` | `(0, 0.78431374, 0.78431374)` |
+| `P3_Score` | `(0, 0.78431374, 0)` |
+| `P4_Score` | `(0.78431374, 0.78431374, 0)` |
 
 `playerSlots` 루트 RectTransform: 판정별 Perlin 임펄스(`slotShakeOnSuccess` · `slotShakeOnFail` · `slotShakeOnBonus`). 슬롯마다 독립.
 
@@ -177,7 +206,7 @@ Minigame_RhythmButtonChallenge
 └── Canvas  1920×1080
     ├── Background
     ├── Decoration           Speaker · Electric · ExclamationMark · Bulb
-    ├── Cells                Square_1 … Square_8
+    ├── Cells                Square_1 … Square_8 (각 `1p_O`/`1p_X` … `4p_O`/`4p_X`)
     ├── Phase                TMP `n/5`
     ├── PlayerSlot           1P … 4P (각 Outline 1 + P*_Score)
     └── FadeOverlay
@@ -196,12 +225,12 @@ Minigame_RhythmButtonChallenge
 | 심볼 | 역할 |
 |------|------|
 | `RhythmButtonChallengeMinigameModule` | `BuiltInId`. Begin에서 Intro 클록 시작 |
-| `.BeatClock.cs` | 구간 8박 → 다음 Reveal/Input 또는 `CompleteSession` |
+| `.BeatClock.cs` | 구간 8박 → 다음 Reveal/Input 또는 `CompleteSession`. Intro·Reveal 시작 때 `HideAllOxMarks` |
 | `.Hud.cs` | 클록·점수·HP · `phaseLabel` · `playerSlots` · `scorePanels` · `scorePopupVisibleSeconds` |
-| `.Board.cs` | `boardSquares` 8칸. `Icon` Animator `Reveal` · 자식 이름(A/B/X/Y/LB/RB/방향). Outline은 Input 현재 박 |
+| `.Board.cs` | `boardSquares` 8칸. `Icon` Animator `Reveal` · 자식 이름(A/B/X/Y/LB/RB/방향). Outline은 Input 현재 박. `HideAllOxMarks` · `ShowOxMark` · O 펄스 `oxPulseSeconds` · `oxPulseScale` |
 | `.Pattern.cs` | Reveal 시작 때 `GeneratePatternForStage` |
 | `.Input.cs` | Input 구간만 10키. 한 박 첫 입력만 |
-| `.Judgment.cs` | `ApplySuccess`/`ApplyFail` · 8박 보너스 (`score*` 필드) |
+| `.Judgment.cs` | `ApplySuccess`/`ApplyFail` · 칸 O/X · 8박 보너스 (`score*` 필드) |
 | `.SlotUi.cs` | 슬롯 Outline 녹/빨. 0.2초 검정 페이드. 총점 `{n}점` |
 | `.ScorePopup.cs` | 성공/실패/보너스 Animator `ScoreEffect` |
 | `.SlotShake.cs` | 판정별 슬롯 UI 진동(Inspector 3종) |
@@ -212,7 +241,7 @@ Minigame_RhythmButtonChallenge
 | `RhythmButtonChallengeSceneBootstrap` | `PartySession` → `Begin`/`Tick`. `FindObjectOfType` 없음 |
 | `RhythmButtonChallengeHpLossRules` | 1인 skip · 2인+ 하위 50% |
 | `RhythmButtonChallengeScorePanelBindings` | `ScoreText` · 팝업 Animator 3. 모듈 `scorePanels` |
-| `*BoardCellBindings` | Inspector 필드만. 이름 AutoWire 없음 |
+| `RhythmButtonChallengeBoardCellBindings` | `Mark1O`~`Mark4X`. `Square` 프리팹에 연결. 이름 AutoWire 없음 |
 | `GameFlowDirector` | id → 씬, `practice = false` |
 
 **삭제됨**: `.AudioFlow.cs` · `.Gameplay.cs` · `.Ui.cs` (박마다 클립, 5단 판정, `GameObject.Find`)
@@ -229,4 +258,4 @@ Minigame_RhythmButtonChallenge
 |------|------|
 | 2~4P 부스 동시 | **후순위** — 패드 있을 때 HP 하위 50%·다패드 입력 |
 
-문서 갱신: **2026-09-17** (RBC_Track 오디오) · **2026-09-14** (Extra 삭제) · **2026-09-14** (Extra 빨강·0.2초 페이드) · **2026-09-13** (입력·슬롯 색·점수) · **2026-09-13** (보드 아이콘·Input Outline) · **2026-09-13** (비트클록) · **2026-09-13** (구 로직 삭제·스텁) · **2026-09-13** (목표 스펙 전면 재작성)
+문서 갱신: **2026-12-25** (리메이크2 Play 확인·마무리) · **2026-12-25** (O 한 번 펄스) · **2026-12-25** (칸 O/X 판정 표시) · **2026-12-24** (점수 글자 플레이어 색 Play 확인) · **2026-12-24** (점수 글자 플레이어 색) · **2026-09-17** (RBC_Track 오디오) · **2026-09-14** (Extra 삭제) · **2026-09-14** (Extra 빨강·0.2초 페이드) · **2026-09-13** (입력·슬롯 색·점수) · **2026-09-13** (보드 아이콘·Input Outline) · **2026-09-13** (비트클록) · **2026-09-13** (구 로직 삭제·스텁) · **2026-09-13** (목표 스펙 전면 재작성)

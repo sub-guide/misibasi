@@ -74,6 +74,7 @@ namespace MiniParty.Minigames.RhythmButtonChallenge
                 _slots[slotIndex].ScoreSum,
                 scoreSuccess);
             SetSlotOutlineJudged(slotIndex, success: true);
+            ShowOxMark(_beatIndex, slotIndex, success: true);
             PlayScorePopup(slotIndex, ScorePopupKind.Success);
             TriggerSlotShakeOnSuccess(slotIndex);
             RefreshScoreLabel(slotIndex);
@@ -86,6 +87,7 @@ namespace MiniParty.Minigames.RhythmButtonChallenge
                 _slots[slotIndex].ScoreSum,
                 scoreFail);
             SetSlotOutlineJudged(slotIndex, success: false);
+            ShowOxMark(_beatIndex, slotIndex, success: false);
             PlayScorePopup(slotIndex, ScorePopupKind.Fail);
             TriggerSlotShakeOnFail(slotIndex);
             RefreshScoreLabel(slotIndex);

@@ -35,6 +35,8 @@ namespace MiniParty.Minigames.RhythmButtonChallenge
                 ResetInputStreaks();
             RefreshPhaseLabel();
             RefreshBoard();
+            if (kind == RbcSegmentKind.PhaseIntro || kind == RbcSegmentKind.StageReveal)
+                HideAllOxMarks();
             if (kind == RbcSegmentKind.StageInput)
                 OpenBeatWindow();
             if (kind == RbcSegmentKind.PhaseIntro)

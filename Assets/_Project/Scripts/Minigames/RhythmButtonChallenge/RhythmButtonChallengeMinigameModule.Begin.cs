@@ -25,6 +25,7 @@ namespace MiniParty.Minigames.RhythmButtonChallenge
 
             _stageIndex = 1;
             ResolveBoard();
+            HideAllOxMarks();
             ResolveSlotUi();
             ResolveDecorationLoopShake();
             ResetAllSlotShakes();
