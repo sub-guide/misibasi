@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 71bb5d2300cc8584793860794ebfa6b3
+guid: f31505c8a3f3e2f4dbc3699ba0ad4417
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -43,7 +43,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -108,91 +108,7 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites:
-    - serializedVersion: 2
-      name: Cursors_1P
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 676
-        width: 508
-        height: 471
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 04f48896f6bc6544bb8215cc4627234d
-      internalID: 1986371356
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Cursors_2P
-      rect:
-        serializedVersion: 2
-        x: 670
-        y: 670
-        width: 511
-        height: 476
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 50bc2cf402fe5fb4a9d1f57ddcf3d8c2
-      internalID: 211278662
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Cursors_4P
-      rect:
-        serializedVersion: 2
-        x: 662
-        y: 96
-        width: 523
-        height: 464
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 076524f5511a1dc42b97a511c4b075c9
-      internalID: -336235525
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Cursors_3P
-      rect:
-        serializedVersion: 2
-        x: 94
-        y: 96
-        width: 505
-        height: 464
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 50617100dd71bab43b7710d765c7538f
-      internalID: -447393915
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
+    sprites: []
     outline: []
     physicsShape: []
     bones: []
@@ -203,11 +119,7 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable:
-      Cursors_1P: 1986371356
-      Cursors_2P: 211278662
-      Cursors_3P: -447393915
-      Cursors_4P: -336235525
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

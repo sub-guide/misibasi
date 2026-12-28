@@ -83,8 +83,11 @@ namespace MiniParty.Minigames.Pigeon
         [Tooltip("각 Pigeon의 Animator.")]
         [SerializeField] Animator[] peckAnimators = new Animator[SlotCount];
 
-        [Tooltip("Pigeon 자식 입 Noodle. 적중 역재생 때만.")]
+        [Tooltip("Pigeon 자식 입 Noodle. 신라면 적중 역재생 때만.")]
         [SerializeField] GameObject[] mouthNoodles = new GameObject[SlotCount];
+
+        [Tooltip("Pigeon 자식 입 BulNoodle. 불닭 적중 역재생 때만.")]
+        [SerializeField] GameObject[] mouthBulNoodles = new GameObject[SlotCount];
 
         [Tooltip("판정용. Cursor_P* 의 CircleCollider2D.")]
         [SerializeField] CircleCollider2D[] peckCursorColliders = new CircleCollider2D[SlotCount];

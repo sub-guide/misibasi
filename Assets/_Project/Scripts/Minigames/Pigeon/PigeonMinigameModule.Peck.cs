@@ -108,7 +108,7 @@ namespace MiniParty.Minigames.Pigeon
             CircleCollider2D cursorCol = GetPeckCursorCollider(slotIndex);
             if (cursorCol == null)
             {
-                SetMouth(slotIndex, false);
+                SetMouth(slotIndex, false, RamenKind.Shin);
                 return;
             }
 
@@ -141,7 +141,7 @@ namespace MiniParty.Minigames.Pigeon
 
             if (bestIndex < 0)
             {
-                SetMouth(slotIndex, false);
+                SetMouth(slotIndex, false, RamenKind.Shin);
                 return;
             }
 
@@ -152,7 +152,7 @@ namespace MiniParty.Minigames.Pigeon
 
             ApplyPileScore(slotIndex, pile.Kind);
             RefreshScoreLabel(slotIndex);
-            SetMouth(slotIndex, true);
+            SetMouth(slotIndex, true, pile.Kind);
         }
 
         /// <summary>운영자 부여. 면 더미 1개분 점수만 더하고 더미는 지우지 않는다.</summary>
@@ -194,14 +194,20 @@ namespace MiniParty.Minigames.Pigeon
             if (pigeon != null)
                 pigeon.SetActive(pigeonOn);
 
-            SetMouth(slotIndex, mouthOn);
+            SetMouth(slotIndex, mouthOn, RamenKind.Shin);
         }
 
-        void SetMouth(int slotIndex, bool on)
+        void SetMouth(int slotIndex, bool on, RamenKind kind)
         {
-            GameObject mouth = GetAt(mouthNoodles, slotIndex);
-            if (mouth != null)
-                mouth.SetActive(on);
+            GameObject shinMouth = GetAt(mouthNoodles, slotIndex);
+            GameObject bulMouth = GetAt(mouthBulNoodles, slotIndex);
+            bool shinOn = on && kind != RamenKind.Bul;
+            bool bulOn = on && kind == RamenKind.Bul;
+
+            if (shinMouth != null)
+                shinMouth.SetActive(shinOn);
+            if (bulMouth != null)
+                bulMouth.SetActive(bulOn);
         }
 
         static GameObject GetAt(GameObject[] arr, int i)
