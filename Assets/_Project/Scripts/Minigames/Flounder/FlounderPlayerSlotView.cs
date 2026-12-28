@@ -53,7 +53,7 @@ namespace MiniParty.Minigames.Flounder
         public void SetScore(int score)
         {
             if (scoreLabel != null)
-                scoreLabel.text = "Score: " + score.ToString("N0");
+                scoreLabel.text = score.ToString("N0") + " ₩";
         }
     }
 }

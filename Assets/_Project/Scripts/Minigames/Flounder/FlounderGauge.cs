@@ -7,8 +7,8 @@ namespace MiniParty.Minigames.Flounder
     public sealed class FlounderGauge : MonoBehaviour
     {
         [Header("규칙")]
-        [Tooltip("방향이 바뀐 연타 1회당 게이지 증가량 (0.01 = 1%)")]
-        [SerializeField] float gainPerMash = 0.01f;
+        [Tooltip("방향이 바뀐 연타 1회당 게이지 증가량 (0.03 = 3%)")]
+        [SerializeField] float gainPerMash = 0.03f;
         [SerializeField] float decayPerSecond = 0.005f;
         [SerializeField] float maxPercent = 1f;
 

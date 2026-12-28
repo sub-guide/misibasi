@@ -35,7 +35,12 @@ namespace MiniParty.Minigames.Flounder
         {
             StyleTmp(centerTitleText, donationFont, centerStartTitleFontSize);
             StyleTmp(centerGameTitleText, centerTaglineFont, starBalloonTaglineFontSize, Color.white);
-            StyleTmp(gameplayMessageText, donationFont, starBalloonMessageFontSize, Color.white);
+
+            if (gameplayAlerts == null)
+                return;
+
+            for (var i = 0; i < gameplayAlerts.Length; i++)
+                StyleTmp(gameplayAlerts[i]?.messageText, donationFont, starBalloonMessageFontSize, Color.white);
         }
 
         static void StyleTmp(TextMeshProUGUI tmp, TMP_FontAsset font, float size, Color? color = null)

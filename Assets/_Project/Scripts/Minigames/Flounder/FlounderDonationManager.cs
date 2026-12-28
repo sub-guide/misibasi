@@ -30,12 +30,13 @@ namespace MiniParty.Minigames.Flounder
     {
         [SerializeField] FlounderDonationTier[] gameplayTiers =
         {
-            new() { amountWon = 1000, bonusScore = 100, weightPercent = 35f },
-            new() { amountWon = 3000, bonusScore = 300, weightPercent = 25f },
-            new() { amountWon = 5000, bonusScore = 500, weightPercent = 20f },
-            new() { amountWon = 10000, bonusScore = 1000, weightPercent = 12f },
-            new() { amountWon = 30000, bonusScore = 3000, weightPercent = 6f },
-            new() { amountWon = 50000, bonusScore = 5000, weightPercent = 2f }
+            new() { amountWon = 1000, bonusScore = 1000, weightPercent = 35f },
+            new() { amountWon = 3000, bonusScore = 3000, weightPercent = 25f },
+            new() { amountWon = 5000, bonusScore = 5000, weightPercent = 20f },
+            new() { amountWon = 10000, bonusScore = 10000, weightPercent = 12f },
+            new() { amountWon = 30000, bonusScore = 30000, weightPercent = 6f },
+            new() { amountWon = 50000, bonusScore = 50000, weightPercent = 2f },
+            new() { amountWon = 1000000, bonusScore = 1000000, weightPercent = 0.01f }
         };
 
         [SerializeField] string[] donorNicknames =
@@ -48,6 +49,21 @@ namespace MiniParty.Minigames.Flounder
         {
             FlounderDonationTier tier = PickTier();
             return new FlounderDonationRoll(tier.amountWon, tier.bonusScore, PickDonorName());
+        }
+
+        public FlounderDonationRoll RollFixedAmount(int amountWon)
+        {
+            if (gameplayTiers != null)
+            {
+                for (var i = 0; i < gameplayTiers.Length; i++)
+                {
+                    FlounderDonationTier tier = gameplayTiers[i];
+                    if (tier.amountWon == amountWon)
+                        return new FlounderDonationRoll(tier.amountWon, tier.bonusScore, PickDonorName());
+                }
+            }
+
+            return new FlounderDonationRoll(amountWon, amountWon, PickDonorName());
         }
 
         public string PickDonorName()

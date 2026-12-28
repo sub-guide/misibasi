@@ -18,14 +18,14 @@ namespace MiniParty.Minigames.Flounder
             return null;
         }
 
-        void PositionGameplayAlertOverSlot(int slotIndex)
+        void PositionGameplayAlertOverSlot(GameplayAlertView view, int slotIndex)
         {
-            if (gameplayAlertRoot == null)
+            if (view?.root == null)
                 return;
 
             FlounderPlayerSlotView slot = FindGameplaySlot(slotIndex);
             RectTransform labelRect = slot != null ? slot.SlotLabelRect : null;
-            var alertRect = gameplayAlertRoot.transform as RectTransform;
+            var alertRect = view.root.transform as RectTransform;
             var rootRect = transform as RectTransform;
             if (labelRect == null || alertRect == null || rootRect == null)
                 return;
@@ -47,9 +47,9 @@ namespace MiniParty.Minigames.Flounder
 
             for (var attempt = 0; attempt < 10; attempt++)
             {
-                ApplySlotBalloonScale(scale);
-                if (gameplayMessageText != null && gameplayMessageText.gameObject.activeSelf)
-                    gameplayMessageText.ForceMeshUpdate();
+                ApplySlotBalloonScale(view, scale);
+                if (view.messageText != null && view.messageText.gameObject.activeSelf)
+                    view.messageText.ForceMeshUpdate();
 
                 float popupHeight = MeasurePopupWorldHeight(alertRect);
                 float bottomWorldY = labelTopY + gameplayAlertAboveLabelGap;
@@ -178,20 +178,20 @@ namespace MiniParty.Minigames.Flounder
             maxY = Mathf.Max(maxY, corners[1].y);
         }
 
-        void ApplySlotBalloonScale(float scale)
+        void ApplySlotBalloonScale(GameplayAlertView view, float scale)
         {
-            if (gameplayAlertRoot == null || gameplayBannerImage == null || gameplayBannerImage.sprite == null)
+            if (view?.root == null || view.bannerImage == null || view.bannerImage.sprite == null)
                 return;
 
-            var rt = gameplayAlertRoot.transform as RectTransform;
+            var rt = view.root.transform as RectTransform;
             if (rt == null)
                 return;
 
-            gameplayBannerImage.preserveAspect = true;
-            gameplayBannerImage.SetNativeSize();
+            view.bannerImage.preserveAspect = true;
+            view.bannerImage.SetNativeSize();
 
             float clamped = Mathf.Clamp(scale, slotStarBalloonScaleMin, slotStarBalloonScale);
-            rt.sizeDelta = gameplayBannerImage.rectTransform.sizeDelta * clamped;
+            rt.sizeDelta = view.bannerImage.rectTransform.sizeDelta * clamped;
         }
     }
 }

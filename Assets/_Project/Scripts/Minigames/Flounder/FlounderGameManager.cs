@@ -4,6 +4,7 @@ using MiniParty.Input;
 using MiniParty.Minigames;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace MiniParty.Minigames.Flounder
 {
@@ -13,7 +14,7 @@ namespace MiniParty.Minigames.Flounder
 
         [Header("규칙")]
         [SerializeField] float roundDurationSeconds = 23f;
-        [SerializeField] int scorePerMash = 10;
+        [SerializeField] int scorePerMash = 100;
 
         [Header("시스템")]
         [SerializeField] FlounderDonationManager donationManager;
@@ -37,6 +38,7 @@ namespace MiniParty.Minigames.Flounder
         readonly int[] _lastFlapDirection = new int[SlotCount];
 
         bool _startDonationPopupShown;
+        bool _millionWatchFrozen;
 
         public IReadOnlyList<FlounderPlayer> Players => _players;
 
@@ -73,6 +75,7 @@ namespace MiniParty.Minigames.Flounder
             liveUi?.ResetViewers();
 
             _startDonationPopupShown = false;
+            _millionWatchFrozen = false;
 
             for (var i = 0; i < SlotCount; i++)
                 _lastFlapDirection[i] = -1;
@@ -163,41 +166,68 @@ namespace MiniParty.Minigames.Flounder
 
         void TickPlaying(float dt)
         {
-            _roundElapsed += dt;
+            donationUi?.SetMillionPopupDurationFromClip(MillionDonationClipSeconds);
+            donationUi?.TickGameplayAlerts(dt);
+
+            if (donationUi != null && donationUi.IsMillionWatchActive)
+            {
+                donationUi.TickMillionDonationPopup(dt);
+                if (donationUi.ConsumeMillionPopupStarted())
+                    BeginMillionDonationAudio();
+            }
+
+            TickMillionDonationAudio(dt);
+            bool watchingMillion = IsMillionSequenceActive;
+            SyncMillionWatchFreeze(watchingMillion);
+
+            if (!watchingMillion)
+                _roundElapsed += dt;
             float remaining = Mathf.Max(0f, roundDurationSeconds - _roundElapsed);
             RefreshTimerLabel(remaining);
 
-            for (var i = 0; i < SlotCount; i++)
+            if (!watchingMillion)
             {
-                if (!_players[i].Active)
-                    continue;
-
-                FlounderPlayerSlotView view = GetSlotView(i);
-                FlounderGauge gauge = view?.Gauge;
-                FlounderInput input = GetInput(i);
-                FlounderDance dance = view?.Dance;
-
-                gauge?.Tick(dt);
-
-                if (input != null)
+                for (var i = 0; i < SlotCount; i++)
                 {
-                    if (input.PollUpperFlap())
-                        RegisterMash(i, upper: true);
-                    if (input.PollLowerFlap())
-                        RegisterMash(i, upper: false);
+                    if (!_players[i].Active)
+                        continue;
 
-                    dance?.ApplyDirectionalHold(input.IsUpperHeld(), input.IsLowerHeld());
+                    FlounderPlayerSlotView view = GetSlotView(i);
+                    FlounderGauge gauge = view?.Gauge;
+                    FlounderInput input = GetInput(i);
+                    FlounderDance dance = view?.Dance;
+
+                    gauge?.Tick(dt);
+
+                    if (input != null)
+                    {
+                        if (input.PollUpperFlap())
+                            RegisterMash(i, upper: true);
+                        if (input.PollLowerFlap())
+                            RegisterMash(i, upper: false);
+
+                        dance?.ApplyDirectionalHold(input.IsUpperHeld(), input.IsLowerHeld());
+                    }
+
+                    if (gauge != null && gauge.IsFull)
+                        TriggerGaugeBonus(i);
+
+                    if (IsMillionSequenceActive)
+                        break;
+
+                    TickOperatorScoreGrant(i);
                 }
 
-                if (gauge != null && gauge.IsFull)
-                    TriggerGaugeBonus(i);
+                if (!IsMillionSequenceActive)
+                    TickMillionDonationHotkey();
 
-                TickOperatorScoreGrant(i);
+                donationUi?.TickMillionDonationPopup(0f);
+                if (donationUi != null && donationUi.ConsumeMillionPopupStarted())
+                    BeginMillionDonationAudio();
+                SyncMillionWatchFreeze(IsMillionSequenceActive);
             }
 
-            donationUi?.TickGameplayAlerts(dt);
-
-            if (_roundElapsed >= roundDurationSeconds)
+            if (!IsMillionSequenceActive && _roundElapsed >= roundDurationSeconds)
                 EndRound();
         }
 
@@ -246,31 +276,80 @@ namespace MiniParty.Minigames.Flounder
             FlounderPlayerSlotView view = GetSlotView(slotIndex);
             view?.Gauge?.ResetGauge();
 
-            p.ReceivedGameplayDonation = true;
-
             FlounderDonationRoll roll = donationManager != null
                 ? donationManager.RollGameplayDonation()
                 : default;
 
+            ApplyGameplayDonation(slotIndex, roll);
+        }
+
+        /// <summary>확인용. Playing 중 9번 키로 1P에게 100만원 후원을 준다. 게이지는 그대로.</summary>
+        void TickMillionDonationHotkey()
+        {
+            if (!WasMillionHotkeyPressed())
+                return;
+
+            if (!_players[0].Active)
+                return;
+
+            FlounderDonationRoll roll = donationManager != null
+                ? donationManager.RollFixedAmount(FlounderDonationUiConstants.MillionAmountWon)
+                : new FlounderDonationRoll(
+                    FlounderDonationUiConstants.MillionAmountWon,
+                    FlounderDonationUiConstants.MillionAmountWon,
+                    "익명");
+
+            ApplyGameplayDonation(0, roll);
+        }
+
+        static bool WasMillionHotkeyPressed()
+        {
+            Keyboard kb = Keyboard.current;
+            bool fromSystem = kb != null &&
+                              (kb[Key.Digit9].wasPressedThisFrame || kb[Key.Numpad9].wasPressedThisFrame);
+            bool fromLegacy = UnityEngine.Input.GetKeyDown(KeyCode.Alpha9) ||
+                              UnityEngine.Input.GetKeyDown(KeyCode.Keypad9);
+            return fromSystem || fromLegacy;
+        }
+
+        void ApplyGameplayDonation(int slotIndex, FlounderDonationRoll roll)
+        {
+            FlounderPlayer p = _players[slotIndex];
+            p.ReceivedGameplayDonation = true;
             p.DonationCount++;
             p.TotalDonationWon += roll.AmountWon;
             p.DonationBonusScore += roll.BonusScore;
 
             var alert = new FlounderDonationEventData(roll.DonorName, slotIndex, roll.AmountWon);
             donationUi?.EnqueueGameplayAlert(alert);
+            if (roll.AmountWon != FlounderDonationUiConstants.MillionAmountWon)
+                PlayGameplayDonationSfx(slotIndex, roll.AmountWon);
             liveUi?.RegisterDonation();
 
-            view?.SetScore(p.FinalScore);
+            GetSlotView(slotIndex)?.SetScore(p.FinalScore);
         }
 
         void EndRound()
         {
             StopStartDonationBgm();
+            donationUi?.ClearFeed();
             RefreshTimerLabel(0f);
             SetAllCharacterDancesFrozen(true);
             _phase = FlounderGamePhase.Ended;
             _running = false;
             minigameModule?.NotifyRoundEndedFromUi();
+        }
+
+        bool IsMillionSequenceActive =>
+            (donationUi != null && donationUi.IsMillionWatchActive) || IsMillionCountdownHeld;
+
+        void SyncMillionWatchFreeze(bool watchingMillion)
+        {
+            if (watchingMillion == _millionWatchFrozen)
+                return;
+
+            _millionWatchFrozen = watchingMillion;
+            SetAllCharacterDancesFrozen(watchingMillion);
         }
 
         void SetAllCharacterDancesFrozen(bool frozen)

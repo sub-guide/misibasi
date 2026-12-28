@@ -6,6 +6,8 @@ namespace MiniParty.Minigames.Flounder
     {
         public void ShowStartDonationPopup()
         {
+            RestoreStartDonationVisuals();
+
             if (centerPopupRoot != null)
                 centerPopupRoot.SetActive(true);
 
@@ -17,11 +19,14 @@ namespace MiniParty.Minigames.Flounder
             _centerPhase = CenterPhase.FadeIn;
             _centerTimer = 0f;
 
-            if (gameplayAlertRoot != null)
-                gameplayAlertRoot.SetActive(false);
+            HideAllGameplayAlerts();
 
-            _gameplayPhase = GameplayPhase.Hidden;
-            _alertQueue.Clear();
+            for (var i = 0; i < _alertQueues.Length; i++)
+            {
+                _alertQueues[i].Clear();
+                _gameplayPhases[i] = GameplayPhase.Hidden;
+                _gameplayTimers[i] = 0f;
+            }
         }
 
         /// <returns>중앙 후원 연출이 끝나 카운트다운을 시작해도 되면 true.</returns>

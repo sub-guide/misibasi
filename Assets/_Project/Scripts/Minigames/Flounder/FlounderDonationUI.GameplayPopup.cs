@@ -4,56 +4,103 @@ namespace MiniParty.Minigames.Flounder
 {
     public sealed partial class FlounderDonationUI
     {
-        public void EnqueueGameplayAlert(FlounderDonationEventData data) => _alertQueue.Enqueue(data);
+        public void EnqueueGameplayAlert(FlounderDonationEventData data)
+        {
+            if (data.AmountWon == FlounderDonationUiConstants.MillionAmountWon)
+            {
+                EnqueueMillionDonationPopup(data);
+                return;
+            }
+
+            int slot = Mathf.Clamp(data.TargetSlotIndex, 0, FlounderGameManager.SlotCount - 1);
+            if (IsSlotAlertVisible(slot) || _alertQueues[slot].Count > 0)
+            {
+                _alertQueues[slot].Clear();
+                ReplaceGameplayAlert(slot, data);
+                return;
+            }
+
+            _alertQueues[slot].Enqueue(data);
+        }
+
+        public bool IsSlotAlertVisible(int slot)
+        {
+            if (slot < 0 || slot >= _gameplayPhases.Length)
+                return false;
+
+            return _gameplayPhases[slot] != GameplayPhase.Hidden;
+        }
+
+        void ReplaceGameplayAlert(int slot, FlounderDonationEventData data)
+        {
+            if (!ShowGameplayAlert(slot, data))
+            {
+                HideGameplayAlert(slot);
+                _gameplayPhases[slot] = GameplayPhase.Hidden;
+                _gameplayTimers[slot] = 0f;
+                return;
+            }
+
+            GameplayAlertView view = GetGameplayAlertView(slot);
+            SetCanvasAlpha(view?.canvasGroup, 1f);
+            _gameplayPhases[slot] = GameplayPhase.Hold;
+            _gameplayTimers[slot] = 0f;
+        }
 
         public void TickGameplayAlerts(float deltaTime)
         {
-            if (_gameplayPhase == GameplayPhase.Hidden)
+            for (var slot = 0; slot < FlounderGameManager.SlotCount; slot++)
+                TickGameplayAlertSlot(slot, deltaTime);
+        }
+
+        void TickGameplayAlertSlot(int slot, float deltaTime)
+        {
+            if (_gameplayPhases[slot] == GameplayPhase.Hidden)
             {
-                if (_alertQueue.Count == 0)
+                if (_alertQueues[slot].Count == 0)
                     return;
 
-                FlounderDonationEventData next = _alertQueue.Dequeue();
-                if (!ShowGameplayAlert(next))
+                FlounderDonationEventData next = _alertQueues[slot].Dequeue();
+                if (!ShowGameplayAlert(slot, next))
                     return;
 
-                SetCanvasAlpha(gameplayCanvasGroup, 0f);
-                _gameplayPhase = GameplayPhase.FadeIn;
-                _gameplayTimer = 0f;
+                GameplayAlertView view = GetGameplayAlertView(slot);
+                SetCanvasAlpha(view?.canvasGroup, 0f);
+                _gameplayPhases[slot] = GameplayPhase.FadeIn;
+                _gameplayTimers[slot] = 0f;
             }
 
-            _gameplayTimer += deltaTime;
+            _gameplayTimers[slot] += deltaTime;
             float holdSeconds = Mathf.Max(0f, gameplayAlertSeconds - fadeSeconds * 2f);
+            GameplayAlertView alertView = GetGameplayAlertView(slot);
 
-            switch (_gameplayPhase)
+            switch (_gameplayPhases[slot])
             {
                 case GameplayPhase.FadeIn:
-                    SetCanvasAlpha(gameplayCanvasGroup, Mathf.Clamp01(_gameplayTimer / fadeSeconds));
-                    if (_gameplayTimer >= fadeSeconds)
+                    SetCanvasAlpha(alertView?.canvasGroup, Mathf.Clamp01(_gameplayTimers[slot] / fadeSeconds));
+                    if (_gameplayTimers[slot] >= fadeSeconds)
                     {
-                        _gameplayPhase = GameplayPhase.Hold;
-                        _gameplayTimer = 0f;
-                        SetCanvasAlpha(gameplayCanvasGroup, 1f);
+                        _gameplayPhases[slot] = GameplayPhase.Hold;
+                        _gameplayTimers[slot] = 0f;
+                        SetCanvasAlpha(alertView?.canvasGroup, 1f);
                     }
 
                     break;
                 case GameplayPhase.Hold:
-                    if (_gameplayTimer >= holdSeconds)
+                    if (_gameplayTimers[slot] >= holdSeconds)
                     {
-                        _gameplayPhase = GameplayPhase.FadeOut;
-                        _gameplayTimer = 0f;
+                        _gameplayPhases[slot] = GameplayPhase.FadeOut;
+                        _gameplayTimers[slot] = 0f;
                     }
 
                     break;
                 case GameplayPhase.FadeOut:
-                    SetCanvasAlpha(gameplayCanvasGroup, 1f - Mathf.Clamp01(_gameplayTimer / fadeSeconds));
-                    if (_gameplayTimer >= fadeSeconds)
+                    SetCanvasAlpha(alertView?.canvasGroup, 1f - Mathf.Clamp01(_gameplayTimers[slot] / fadeSeconds));
+                    if (_gameplayTimers[slot] >= fadeSeconds)
                     {
-                        if (gameplayAlertRoot != null)
-                            gameplayAlertRoot.SetActive(false);
-
-                        _gameplayPhase = GameplayPhase.Hidden;
-                        _gameplayTimer = 0f;
+                        HideGameplayAlert(slot);
+                        _gameplayPhases[slot] = GameplayPhase.Hidden;
+                        _gameplayTimers[slot] = 0f;
                     }
 
                     break;
@@ -61,36 +108,36 @@ namespace MiniParty.Minigames.Flounder
         }
 
         /// <returns>별풍선 스프라이트가 있어 알림을 띄웠으면 true.</returns>
-        bool ShowGameplayAlert(FlounderDonationEventData data)
+        bool ShowGameplayAlert(int slot, FlounderDonationEventData data)
         {
+            GameplayAlertView view = GetGameplayAlertView(slot);
             Sprite tierSprite = ResolveStarBalloonSprite(data.AmountWon);
-            if (gameplayAlertRoot == null || gameplayBannerImage == null || tierSprite == null)
+            if (view?.root == null || view.bannerImage == null || tierSprite == null)
                 return false;
 
-            int slot = Mathf.Clamp(data.TargetSlotIndex, 0, 3);
             string target = (slot + 1) + "P";
 
             ApplyDonationTypography();
 
-            gameplayBannerImage.enabled = true;
-            gameplayBannerImage.sprite = tierSprite;
-            gameplayBannerImage.preserveAspect = true;
-            gameplayBannerImage.color = Color.white;
+            view.bannerImage.enabled = true;
+            view.bannerImage.sprite = tierSprite;
+            view.bannerImage.preserveAspect = true;
+            view.bannerImage.color = Color.white;
 
-            gameplayAlertRoot.SetActive(true);
+            view.root.SetActive(true);
 
-            if (gameplayMessageText != null)
+            if (view.messageText != null)
             {
                 ApplyStarBalloonCaptionLabel(
-                    gameplayMessageText,
+                    view.messageText,
                     donationFont,
                     $"{data.DonorName}님이 <color=#FFE066><b>{target}</b></color>에게 후원!",
                     starBalloonMessageFontSize);
-                LayoutGameplayDonationMessageSingleLine(gameplayMessageText);
+                LayoutGameplayDonationMessageSingleLine(view.messageText);
             }
 
-            PositionGameplayAlertOverSlot(slot);
-            gameplayAlertRoot.transform.SetAsLastSibling();
+            PositionGameplayAlertOverSlot(view, slot);
+            view.root.transform.SetAsLastSibling();
             return true;
         }
 
