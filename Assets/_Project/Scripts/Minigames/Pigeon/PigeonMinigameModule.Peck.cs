@@ -61,6 +61,14 @@ namespace MiniParty.Minigames.Pigeon
                 PlayPeckAppearSfx();
         }
 
+        void PlayFireSfx()
+        {
+            if (peckSfxSource == null || fireSfxClip == null)
+                return;
+
+            peckSfxSource.PlayOneShot(fireSfxClip);
+        }
+
         void PlayPeckAppearSfx()
         {
             if (peckSfxSource == null || peckSfxClips == null)
@@ -137,6 +145,7 @@ namespace MiniParty.Minigames.Pigeon
             _spicyStunRemaining[slotIndex] = count;
             SetMouth(slotIndex, false, RamenKind.Shin);
             SetFire(slotIndex, true);
+            PlayFireSfx();
 
             GameObject pigeon = GetAt(peckPigeons, slotIndex);
             if (pigeon != null)

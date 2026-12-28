@@ -122,6 +122,9 @@ namespace MiniParty.Minigames.Pigeon
         [Tooltip("컵라면 쏟기 시작마다 한 번. 재생은 Peck Sfx Source. 비어 있으면 생략.")]
         [SerializeField] AudioClip pourSfxClip;
 
+        [Tooltip("매움 스턴이 시작되어 Fire가 켜질 때 한 번. 재생은 Peck Sfx Source. 비어 있으면 생략.")]
+        [SerializeField] AudioClip fireSfxClip;
+
         [Tooltip("라운드 중 이 클립 하나. 재생이 끝난 뒤 간격만큼 쉬었다가 다시. 비어 있으면 생략.")]
         [SerializeField] AudioClip randomSfxClip;
 
