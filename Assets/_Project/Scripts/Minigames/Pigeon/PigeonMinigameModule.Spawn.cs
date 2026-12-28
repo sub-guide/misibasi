@@ -92,11 +92,11 @@ namespace MiniParty.Minigames.Pigeon
             if (anim == null || cup == null || position == null)
                 return;
 
-            _pourClipDuration[cupIndex] = ResolveCupPourDuration(anim, kind);
             PlaceNoodlePositionOnScreen(position);
             cup.SetActive(true);
             anim.Play(GetPourForwardState(kind), 0, 0f);
             anim.Update(0f);
+            _pourClipDuration[cupIndex] = ResolveCupPourDuration(anim, kind);
             PlayPourSfx();
         }
 
@@ -187,6 +187,7 @@ namespace MiniParty.Minigames.Pigeon
             if (cupPourDuration > 0f)
                 return cupPourDuration;
 
+            float length = DefaultCupPourDuration;
             if (anim != null)
             {
                 RuntimeAnimatorController ctrl = anim.runtimeAnimatorController;
@@ -196,19 +197,34 @@ namespace MiniParty.Minigames.Pigeon
                     if (clips != null)
                     {
                         string clipName = kind == RamenKind.Bul ? BulPourForwardState : ShinPourForwardState;
+                        bool found = false;
                         for (var i = 0; i < clips.Length; i++)
                         {
                             if (clips[i] != null && clips[i].name == clipName && clips[i].length > 0f)
-                                return clips[i].length;
+                            {
+                                length = clips[i].length;
+                                found = true;
+                                break;
+                            }
                         }
 
-                        if (clips.Length > 0 && clips[0] != null && clips[0].length > 0f)
-                            return clips[0].length;
+                        if (!found && clips.Length > 0 && clips[0] != null && clips[0].length > 0f)
+                            length = clips[0].length;
                     }
                 }
             }
 
-            return DefaultCupPourDuration;
+            float speed = 1f;
+            if (anim != null)
+            {
+                speed = Mathf.Abs(anim.GetCurrentAnimatorStateInfo(0).speed);
+                if (speed < 0.0001f)
+                    speed = Mathf.Abs(anim.speed);
+                if (speed < 0.0001f)
+                    speed = 1f;
+            }
+
+            return length / speed;
         }
 
         void PlaceNoodlePositionOnScreen(Transform position)

@@ -10,14 +10,21 @@ namespace MiniParty.Minigames.Pigeon
             switch (_peckPhase[slotIndex])
             {
                 case PeckPhase.Idle:
+                    if (_spicyStunRemaining[slotIndex] > 0)
+                    {
+                        StartPeckForward(slotIndex, playSfx: false);
+                        break;
+                    }
+
                     if (BoothUsbSlotInput.WasPathPressed(slotIndex, SlotGamepad.Get(slotIndex), BoothUsbGamepadLayout.FaceA))
-                        StartPeckForward(slotIndex);
+                        StartPeckForward(slotIndex, playSfx: true);
                     break;
                 case PeckPhase.Forward:
                     _peckElapsed[slotIndex] += dt;
                     if (_peckElapsed[slotIndex] >= _peckClipDuration[slotIndex])
                     {
-                        ResolvePeckHit(slotIndex);
+                        if (_spicyStunRemaining[slotIndex] <= 0)
+                            ResolvePeckHit(slotIndex);
                         StartPeckReverse(slotIndex);
                     }
 
@@ -25,20 +32,24 @@ namespace MiniParty.Minigames.Pigeon
                 case PeckPhase.Reverse:
                     _peckElapsed[slotIndex] += dt;
                     if (_peckElapsed[slotIndex] >= _peckClipDuration[slotIndex])
-                        EndPeck(slotIndex);
+                        OnPeckReverseEnded(slotIndex);
                     break;
             }
         }
 
-        void StartPeckForward(int slotIndex)
+        void StartPeckForward(int slotIndex, bool playSfx)
         {
             Animator anim = GetPeckAnimator(slotIndex);
             if (anim == null)
+            {
+                if (_spicyStunRemaining[slotIndex] > 0 || _spicyStunPending[slotIndex])
+                    EndSpicyStun(slotIndex);
                 return;
+            }
 
             _peckPhase[slotIndex] = PeckPhase.Forward;
             _peckElapsed[slotIndex] = 0f;
-            float speed = peckSpeed > 0f ? peckSpeed : 1f;
+            float speed = ResolvePeckAnimSpeed(slotIndex);
             anim.speed = speed;
             _peckClipDuration[slotIndex] = ResolvePeckDuration(anim) / speed;
             _peckFromRight[slotIndex] = IsCursorRightOfScreenCenter(slotIndex);
@@ -46,7 +57,8 @@ namespace MiniParty.Minigames.Pigeon
             SetPeckVisuals(slotIndex, pigeonOn: true, mouthOn: false);
             anim.Play(_peckFromRight[slotIndex] ? PeckRightForwardState : PeckForwardState, 0, 0f);
             anim.Update(0f);
-            PlayPeckAppearSfx();
+            if (playSfx)
+                PlayPeckAppearSfx();
         }
 
         void PlayPeckAppearSfx()
@@ -94,13 +106,69 @@ namespace MiniParty.Minigames.Pigeon
             anim.Update(0f);
         }
 
+        void OnPeckReverseEnded(int slotIndex)
+        {
+            if (_spicyStunPending[slotIndex])
+            {
+                _spicyStunPending[slotIndex] = false;
+                BeginSpicyStun(slotIndex);
+                return;
+            }
+
+            if (_spicyStunRemaining[slotIndex] > 0)
+            {
+                _spicyStunRemaining[slotIndex]--;
+                if (_spicyStunRemaining[slotIndex] > 0)
+                {
+                    StartPeckForward(slotIndex, playSfx: false);
+                    return;
+                }
+
+                EndSpicyStun(slotIndex);
+                return;
+            }
+
+            EndPeck(slotIndex);
+        }
+
+        void BeginSpicyStun(int slotIndex)
+        {
+            int count = Mathf.Max(0, spicyStunPeckCount);
+            _spicyStunRemaining[slotIndex] = count;
+            SetMouth(slotIndex, false, RamenKind.Shin);
+            SetFire(slotIndex, true);
+
+            GameObject pigeon = GetAt(peckPigeons, slotIndex);
+            if (pigeon != null)
+                pigeon.SetActive(true);
+
+            if (count <= 0)
+            {
+                EndSpicyStun(slotIndex);
+                return;
+            }
+
+            StartPeckForward(slotIndex, playSfx: false);
+        }
+
+        void EndSpicyStun(int slotIndex)
+        {
+            _spicyStunPending[slotIndex] = false;
+            _spicyStunRemaining[slotIndex] = 0;
+            SetFire(slotIndex, false);
+            EndPeck(slotIndex);
+        }
+
         void EndPeck(int slotIndex)
         {
             _peckPhase[slotIndex] = PeckPhase.Idle;
+            _spicyStunPending[slotIndex] = false;
+            _spicyStunRemaining[slotIndex] = 0;
             Animator anim = GetPeckAnimator(slotIndex);
             if (anim != null)
                 anim.speed = 1f;
             SetPeckVisuals(slotIndex, pigeonOn: false, mouthOn: false);
+            SetFire(slotIndex, false);
         }
 
         void ResolvePeckHit(int slotIndex)
@@ -156,6 +224,8 @@ namespace MiniParty.Minigames.Pigeon
             if (_score[slotIndex] != scoreBefore)
                 TriggerScoreShake(slotIndex);
             SetMouth(slotIndex, true, pile.Kind);
+            if (pile.Kind == RamenKind.Bul)
+                _spicyStunPending[slotIndex] = true;
         }
 
         /// <summary>운영자 부여. 면 더미 1개분 점수만 더하고 더미는 지우지 않는다.</summary>
@@ -201,6 +271,13 @@ namespace MiniParty.Minigames.Pigeon
                 pigeon.SetActive(pigeonOn);
 
             SetMouth(slotIndex, mouthOn, RamenKind.Shin);
+        }
+
+        void SetFire(int slotIndex, bool on)
+        {
+            GameObject fire = GetAt(fireEffects, slotIndex);
+            if (fire != null)
+                fire.SetActive(on);
         }
 
         void SetMouth(int slotIndex, bool on, RamenKind kind)
@@ -249,6 +326,16 @@ namespace MiniParty.Minigames.Pigeon
 
             float mid = playCamera != null ? playCamera.transform.position.x : 0f;
             return cursor.position.x > mid;
+        }
+
+        float ResolvePeckAnimSpeed(int slotIndex)
+        {
+            float speed = peckSpeed > 0f ? peckSpeed : 1f;
+            if (_spicyStunRemaining[slotIndex] <= 0)
+                return speed;
+
+            float scale = spicyStunPeckSpeedScale > 0f ? spicyStunPeckSpeedScale : 1f;
+            return speed * scale;
         }
 
         float ResolvePeckDuration(Animator anim)

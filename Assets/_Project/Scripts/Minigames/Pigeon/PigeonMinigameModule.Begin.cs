@@ -38,7 +38,10 @@ namespace MiniParty.Minigames.Pigeon
                 _score[i] = 0;
                 _peckPhase[i] = PeckPhase.Idle;
                 _peckFromRight[i] = false;
+                _spicyStunPending[i] = false;
+                _spicyStunRemaining[i] = 0;
                 SetPeckVisuals(i, pigeonOn: false, mouthOn: false);
+                SetFire(i, false);
             }
 
             RefreshAllScoreLabels();

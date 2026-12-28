@@ -89,6 +89,9 @@ namespace MiniParty.Minigames.Pigeon
         [Tooltip("Pigeon 자식 입 BulNoodle. 불닭 적중 역재생 때만.")]
         [SerializeField] GameObject[] mouthBulNoodles = new GameObject[SlotCount];
 
+        [Tooltip("Pigeon 자식 Fire. 불닭 매움 스턴 때만. 인덱스 0=1P.")]
+        [SerializeField] GameObject[] fireEffects = new GameObject[SlotCount];
+
         [Tooltip("판정용. Cursor_P* 의 CircleCollider2D.")]
         [SerializeField] CircleCollider2D[] peckCursorColliders = new CircleCollider2D[SlotCount];
 
@@ -103,6 +106,12 @@ namespace MiniParty.Minigames.Pigeon
 
         [Tooltip("불닭볶음면 적중 1개 감점. 점수는 0 아래로 내려가지 않음.")]
         [SerializeField] int buldakPenaltyScore = DefaultBuldakPenaltyScore;
+
+        [Tooltip("불닭을 먹은 뒤 Fire를 켜고 자동으로 반복할 쪽기 횟수. 0이면 스턴 쪽기 없음.")]
+        [SerializeField] int spicyStunPeckCount = 10;
+
+        [Tooltip("스턴 쪽기 속도 배율. 실제 속도는 peckSpeed × 이 값. 0 이하면 1.")]
+        [SerializeField] float spicyStunPeckSpeedScale = 2f;
 
         [Tooltip("구~. 없어도 됨.")]
         [SerializeField] AudioSource peckSfxSource;

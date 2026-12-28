@@ -26,8 +26,7 @@ namespace MiniParty.Minigames.Pigeon
 
             for (var i = 0; i < SlotCount; i++)
             {
-                if (_peckPhase[i] != PeckPhase.Idle)
-                    EndPeck(i);
+                EndPeck(i);
                 StopScoreShake(i);
             }
 
