@@ -10,6 +10,7 @@ namespace MiniParty.Minigames.TimeChallenge
         {
             Idle,
             Briefing,
+            DifficultyUp,
             Countdown,
             Running,
             Result
@@ -36,6 +37,13 @@ namespace MiniParty.Minigames.TimeChallenge
         bool _perfectHitThisResult;
         bool _perfectHitVideoStarted;
 
+        TMP_Text _difficultyUpLabel;
+        Vector3 _difficultyLabelRestScale = Vector3.one;
+        bool _difficultyLabelScaleCached;
+        SpriteRenderer _difficultyBackground;
+        Color _difficultyBackgroundRest = Color.white;
+        bool _difficultyBackgroundCached;
+
         bool _targetRestCached;
         Vector2 _targetRestPos;
         Vector2 _targetCloseupPos;
@@ -47,6 +55,7 @@ namespace MiniParty.Minigames.TimeChallenge
         float _targetAnimElapsed;
         bool _targetSettling;
 
+        readonly TMP_Text[] _playerSeatLabels = new TMP_Text[SlotCount];
         readonly Color[] _playerSeatRest = new Color[SlotCount];
         readonly bool[] _playerSeatRestCached = new bool[SlotCount];
     }

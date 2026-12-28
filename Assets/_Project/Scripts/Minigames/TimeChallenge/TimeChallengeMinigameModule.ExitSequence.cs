@@ -20,7 +20,10 @@ namespace MiniParty.Minigames.TimeChallenge
         {
             _completing = true;
             _running = false;
-            StopPerfectHitVideos();
+            HideDifficultyUp();
+            TimeChallengePerfectVideo.StopAll();
+
+            MinigameSessionReport report = BuildSessionReport();
 
             if (exitScreenFader != null)
                 exitScreenFader.SetInstant(0f);
@@ -30,8 +33,8 @@ namespace MiniParty.Minigames.TimeChallenge
                 sessionEndHoldSeconds,
                 exitFadeOutSeconds);
 
-            MinigameSessionReport report = BuildSessionReport();
-            StopGameplayAudio();
+            _stopwatchClickSource?.Stop();
+            _difficultyUpSource?.Stop();
             gameObject.SetActive(false);
             _ctx.OnComplete?.Invoke(report);
         }

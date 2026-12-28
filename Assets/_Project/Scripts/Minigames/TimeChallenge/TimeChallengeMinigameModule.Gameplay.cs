@@ -1,28 +1,9 @@
-using MiniParty.Input;
 using UnityEngine;
 
 namespace MiniParty.Minigames.TimeChallenge
 {
     public sealed partial class TimeChallengeMinigameModule
     {
-        /// <summary>운영자 부여. 이번 라운드 1위 점수(마지막 라운드는 2배). 정확 적중 2배는 포함하지 않는다.</summary>
-        void TickOperatorScoreGrants()
-        {
-            bool lastRound = _roundIndex >= RoundCount - 1;
-            int grant = TimeChallengeRanking.ScoreForPlace(1, lastRound);
-            if (grant <= 0)
-                return;
-
-            for (var i = 0; i < SlotCount; i++)
-            {
-                if (!_participatedMask[i] || !OperatorScoreGrantInput.WasPressed(i))
-                    continue;
-
-                _totalScores[i] += grant;
-                GetArray(playerScoreBoards, i)?.AnimateTo(_totalScores[i]);
-            }
-        }
-
         void StartRound(int roundIndex)
         {
             _roundIndex = roundIndex;
@@ -43,8 +24,18 @@ namespace MiniParty.Minigames.TimeChallenge
 
             _perfectHitThisResult = false;
             _perfectHitVideoStarted = false;
-            StopPerfectHitVideos();
+            TimeChallengePerfectVideo.StopAll();
             RefreshHud();
+            if (IsDifficultyUpRound(_roundIndex))
+            {
+                BeginDifficultyUp();
+                return;
+            }
+
+            HideDifficultyUp();
+            if (targetTimeLabel != null)
+                targetTimeLabel.gameObject.SetActive(true);
+
             ShowTargetLabelCloseup();
             PlayRoundAdvanceEffect();
         }
@@ -71,7 +62,8 @@ namespace MiniParty.Minigames.TimeChallenge
                 return;
 
             float step = Mathf.Max(0.05f, countdownStepSeconds);
-            if (_phaseElapsed < step * 3f)
+            float goAt = step * 3f;
+            if (_phaseElapsed < goAt)
                 return;
 
             BeginRunning();
@@ -110,7 +102,7 @@ namespace MiniParty.Minigames.TimeChallenge
                 return;
 
             double target = GetRoundTargetSeconds();
-            bool lastRound = _roundIndex >= RoundCount - 1;
+            int decimals = GetRoundDisplayDecimals();
 
             for (var i = 0; i < SlotCount; i++)
             {
@@ -120,20 +112,16 @@ namespace MiniParty.Minigames.TimeChallenge
                 if (!_participatedMask[i] || !_stopped[i])
                     continue;
 
-                _errors[i] = TimeChallengeLedClock.DisplayErrorCentiseconds(_records[i], target) / 100d;
+                int errorUnits = TimeChallengeLedClock.DisplayErrorUnits(_records[i], target, decimals);
+                _errors[i] = errorUnits / (double)TimeChallengeLedClock.ScaleForDecimals(decimals);
             }
 
             TimeChallengeRanking.FillRoundScores(
                 _participatedMask,
                 _stopped,
-                _errors,
-                lastRound,
-                _roundScores);
-            TimeChallengeRanking.ApplyPerfectHitBonus(
-                _participatedMask,
-                _stopped,
                 _records,
                 target,
+                decimals,
                 _roundScores);
 
             for (var i = 0; i < SlotCount; i++)
@@ -157,7 +145,7 @@ namespace MiniParty.Minigames.TimeChallenge
                 if (!_participatedMask[i] || !_stopped[i])
                     continue;
 
-                if (TimeChallengeLedClock.DisplayErrorCentiseconds(_records[i], target) == 0)
+                if (TimeChallengeLedClock.DisplayErrorUnits(_records[i], target, GetRoundDisplayDecimals()) == 0)
                     return true;
             }
 
@@ -180,11 +168,15 @@ namespace MiniParty.Minigames.TimeChallenge
                 if (!_participatedMask[i] || !_stopped[i])
                     continue;
 
-                if (TimeChallengeLedClock.DisplayErrorCentiseconds(_records[i], target) != 0)
+                if (TimeChallengeLedClock.DisplayErrorUnits(_records[i], target, GetRoundDisplayDecimals()) != 0)
                     continue;
 
-                TimeChallengePerfectVideo video = GetArray(perfectHitVideos, i);
-                if (video != null) video.Play(perfectHitVolume, playSeconds);
+                TimeChallengePerfectVideo.PlayOver(
+                    GetArray(playerClocks, i),
+                    GetArray(playerTables, i),
+                    perfectHitVideo,
+                    perfectHitVolume,
+                    playSeconds);
             }
         }
 
@@ -240,29 +232,42 @@ namespace MiniParty.Minigames.TimeChallenge
 
         void RollRoundTarget()
         {
+            int decimals = GetRoundDisplayDecimals();
+            int scale = TimeChallengeLedClock.ScaleForDecimals(decimals);
+
             if (_roundIndex <= 0)
             {
-                _roundTargetSeconds = System.Math.Max(0.01d, round1Seconds);
+                int units = TimeChallengeLedClock.ToDisplayUnits(System.Math.Max(0.01d, round1Seconds), decimals);
+                _roundTargetSeconds = units / (double)scale;
                 return;
             }
 
             double min = System.Math.Max(0.01d, randomTargetMinSeconds);
             double max = System.Math.Max(min, randomTargetMaxSeconds);
-            int minCs = Mathf.RoundToInt((float)(min * 100d));
-            int maxCs = Mathf.RoundToInt((float)(max * 100d));
-            if (maxCs < minCs)
-                maxCs = minCs;
+            int minUnits = TimeChallengeLedClock.ToDisplayUnits(min, decimals);
+            int maxUnits = TimeChallengeLedClock.ToDisplayUnits(max, decimals);
+            if (maxUnits < minUnits)
+                maxUnits = minUnits;
 
-            int cs = minCs;
-            if (maxCs > minCs)
+            int unitsRolled = minUnits;
+            if (maxUnits > minUnits)
             {
-                cs = Random.Range(minCs, maxCs + 1);
-                int prevCs = Mathf.RoundToInt((float)(_roundTargetSeconds * 100d));
-                if (cs == prevCs)
-                    cs = cs >= maxCs ? minCs : cs + 1;
+                unitsRolled = Random.Range(minUnits, maxUnits + 1);
+                int prevUnits = TimeChallengeLedClock.ToDisplayUnits(_roundTargetSeconds, decimals);
+                if (unitsRolled == prevUnits)
+                    unitsRolled = unitsRolled >= maxUnits ? minUnits : unitsRolled + 1;
             }
 
-            _roundTargetSeconds = cs / 100d;
+            _roundTargetSeconds = unitsRolled / (double)scale;
+        }
+
+        int GetRoundDisplayDecimals()
+        {
+            if (_roundIndex <= 1)
+                return 1;
+            if (_roundIndex <= 3)
+                return 2;
+            return 3;
         }
 
         double GetRoundTargetSeconds()

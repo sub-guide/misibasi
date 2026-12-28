@@ -25,13 +25,16 @@ namespace MiniParty.Minigames.TimeChallenge
 
         void Awake()
         {
-            if (label == null) Debug.LogWarning("[TimeChallenge] 점수판 TMP 연결이 없습니다.", this);
             CaptureScale();
+            if (label == null)
+                label = GetComponentInChildren<TMP_Text>(true);
         }
 
         public void SnapTo(int score)
         {
             CaptureScale();
+            if (label == null)
+                label = GetComponentInChildren<TMP_Text>(true);
 
             _target = Mathf.Max(0, score);
             _display = _target;
@@ -54,6 +57,8 @@ namespace MiniParty.Minigames.TimeChallenge
         public void AnimateTo(int score)
         {
             CaptureScale();
+            if (label == null)
+                label = GetComponentInChildren<TMP_Text>(true);
 
             int next = Mathf.Max(0, score);
             if (next == _target && !_animating)

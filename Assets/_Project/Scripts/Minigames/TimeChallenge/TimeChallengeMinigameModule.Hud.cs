@@ -1,26 +1,595 @@
+using System.Collections.Generic;
+using MiniParty.Flow;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MiniParty.Minigames.TimeChallenge
 {
     public sealed partial class TimeChallengeMinigameModule
     {
+        void EnsureRuntimeHud()
+        {
+            BindSceneHudIfNeeded();
+            Transform hudRoot = FindHudRoot();
+            if (hudRoot == null)
+                hudRoot = CreateSceneHudRoot();
+
+            if (roundLabel == null)
+                roundLabel = CreateTmp(hudRoot, "RoundLabel", new Vector2(0f, 500f), 40f, TextAlignmentOptions.Center);
+            if (targetTimeLabel == null)
+                targetTimeLabel = CreateTmp(hudRoot, "TargetLabel", new Vector2(-520f, 500f), 36f, TextAlignmentOptions.Left);
+            if (countdownLabel == null)
+                countdownLabel = CreateTmp(hudRoot, "CountdownLabel", new Vector2(0f, 430f), 72f, TextAlignmentOptions.Center);
+            if (statusLabel == null)
+                statusLabel = CreateTmp(hudRoot, "StatusLabel", new Vector2(520f, 500f), 32f, TextAlignmentOptions.Right);
+
+            EnsureFadeOverlay(hudRoot);
+            EnsureRoundSting(hudRoot);
+        }
+
+        void BindSceneHudIfNeeded()
+        {
+            if (roundLabel == null)
+                roundLabel = FindHudText("RoundLabel");
+            if (targetTimeLabel == null)
+                targetTimeLabel = FindHudText("TargetLabel");
+            if (countdownLabel == null)
+                countdownLabel = FindHudText("CountdownLabel");
+            if (statusLabel == null)
+                statusLabel = FindHudText("StatusLabel");
+            if (roundSting == null)
+            {
+                TimeChallengeRoundSting[] found = FindObjectsOfType<TimeChallengeRoundSting>(true);
+                if (found != null && found.Length > 0)
+                    roundSting = found[0];
+            }
+        }
+
+        static Transform FindHudRoot()
+        {
+            GameObject named = GameObject.Find("TimeChallengeCanvas");
+            if (named != null)
+                return named.transform;
+
+            Canvas[] canvases = FindObjectsOfType<Canvas>(true);
+            for (var i = 0; i < canvases.Length; i++)
+            {
+                Transform child = canvases[i].transform.Find("TimeChallengeCanvas");
+                if (child != null)
+                    return child;
+            }
+
+            return null;
+        }
+
+        Transform CreateSceneHudRoot()
+        {
+            Canvas host = FindEditVisibleCanvas();
+            var canvasGo = new GameObject("TimeChallengeCanvas", typeof(RectTransform));
+            if (host != null)
+            {
+                canvasGo.transform.SetParent(host.transform, false);
+            }
+            else
+            {
+                canvasGo.transform.SetParent(transform, false);
+                var canvas = canvasGo.AddComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = Camera.main;
+                canvas.planeDistance = 10f;
+                canvas.sortingOrder = 10;
+                var scaler = canvasGo.AddComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                canvasGo.AddComponent<GraphicRaycaster>();
+            }
+
+            var rt = canvasGo.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            rt.localScale = Vector3.one;
+            return canvasGo.transform;
+        }
+
+        static Canvas FindEditVisibleCanvas()
+        {
+            Canvas[] canvases = FindObjectsOfType<Canvas>(true);
+            Canvas fallback = null;
+            for (var i = 0; i < canvases.Length; i++)
+            {
+                Canvas canvas = canvases[i];
+                if (canvas == null)
+                    continue;
+
+                if (canvas.renderMode == RenderMode.ScreenSpaceOverlay)
+                {
+                    if (fallback == null)
+                        fallback = canvas;
+                    continue;
+                }
+
+                if (canvas.name == "Canvas" || canvas.name == "TimeChallengeCanvas")
+                    return canvas;
+
+                fallback = canvas;
+            }
+
+            return fallback;
+        }
+
+        static TMP_Text FindHudText(string objectName)
+        {
+            TMP_Text[] all = FindObjectsOfType<TMP_Text>(true);
+            for (var i = 0; i < all.Length; i++)
+            {
+                TMP_Text tmp = all[i];
+                if (tmp != null && tmp.name == objectName)
+                    return tmp;
+            }
+
+            return null;
+        }
+
+        void EnsureFadeOverlay(Transform hudRoot)
+        {
+            if (exitScreenFader != null || hudRoot == null)
+                return;
+
+            var fadeGo = new GameObject("FadeOverlay", typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(ScreenFader));
+            fadeGo.transform.SetParent(hudRoot, false);
+            var rt = fadeGo.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var image = fadeGo.GetComponent<Image>();
+            image.color = Color.black;
+            image.raycastTarget = false;
+            var group = fadeGo.GetComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            exitScreenFader = fadeGo.GetComponent<ScreenFader>();
+        }
+
+        void EnsureRoundSting(Transform hudRoot)
+        {
+            if (roundSting == null)
+            {
+                TimeChallengeRoundSting[] found = FindObjectsOfType<TimeChallengeRoundSting>(true);
+                if (found != null && found.Length > 0)
+                    roundSting = found[0];
+            }
+
+            if (roundSting != null)
+                return;
+
+            if (hudRoot == null)
+                return;
+
+            var go = new GameObject("RoundSting", typeof(RectTransform), typeof(TimeChallengeRoundSting));
+            go.transform.SetParent(hudRoot, false);
+            var root = go.GetComponent<RectTransform>();
+            root.anchorMin = Vector2.zero;
+            root.anchorMax = Vector2.one;
+            root.offsetMin = Vector2.zero;
+            root.offsetMax = Vector2.zero;
+
+            var flashGo = new GameObject("Flash", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            flashGo.transform.SetParent(go.transform, false);
+            var flashRt = flashGo.GetComponent<RectTransform>();
+            flashRt.anchorMin = Vector2.zero;
+            flashRt.anchorMax = Vector2.one;
+            flashRt.offsetMin = Vector2.zero;
+            flashRt.offsetMax = Vector2.zero;
+            var flash = flashGo.GetComponent<Image>();
+            flash.color = new Color(1f, 1f, 1f, 0f);
+            flash.raycastTarget = false;
+
+            TMP_Text title = CreateTmp(go.transform, "Title", new Vector2(0f, 40f), 96f, TextAlignmentOptions.Center);
+            title.rectTransform.sizeDelta = new Vector2(1200f, 160f);
+            title.fontStyle = FontStyles.Bold;
+
+            TMP_Text sub = CreateTmp(go.transform, "Subtitle", new Vector2(0f, -80f), 36f, TextAlignmentOptions.Center);
+            sub.rectTransform.sizeDelta = new Vector2(1500f, 120f);
+
+            roundSting = go.GetComponent<TimeChallengeRoundSting>();
+            roundSting.BindTexts(flash, title, sub, ResolveHudFont());
+            go.SetActive(false);
+        }
+
         void PlayRoundAdvanceEffect()
         {
-            if (roundSting == null) return;
+            if (roundSting == null)
+            {
+                Transform hudRoot = FindHudRoot();
+                EnsureRoundSting(hudRoot);
+            }
+
+            if (roundSting == null)
+                return;
+
             int n = _roundIndex + 1;
-            roundSting.Play(n >= RoundCount ? $"FINAL ROUND {n}" : $"ROUND {n}",
-                n <= 1 ? "카운트다운이 끝나면 스톱워치가 바로 시작됩니다" : string.Empty,
-                n >= RoundCount, n <= 1 ? Mathf.Max(0.35f, briefingSeconds) : 1.15f);
+            bool finale = n >= RoundCount;
+            string title = finale ? $"FINAL ROUND {n}" : $"ROUND {n}";
+            string hint = n <= 1
+                ? "카운트다운이 끝나면 스톱워치가 바로 시작됩니다"
+                : string.Empty;
+            float stingDuration = n <= 1
+                ? Mathf.Max(0.35f, briefingSeconds)
+                : 1.15f;
+            roundSting.Play(title, hint, finale, stingDuration);
+        }
+
+        TMP_Text CreateTmp(Transform parent, string name, Vector2 anchored, float size, TextAlignmentOptions align)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(800f, 120f);
+            rt.anchoredPosition = anchored;
+
+            var tmp = go.AddComponent<TextMeshProUGUI>();
+            TMP_FontAsset font = ResolveHudFont();
+            if (font != null)
+            {
+                tmp.font = font;
+                if (font.material != null)
+                    tmp.fontSharedMaterial = font.material;
+            }
+
+            tmp.fontSize = size;
+            tmp.alignment = align;
+            tmp.color = Color.white;
+            tmp.text = string.Empty;
+            tmp.raycastTarget = false;
+            return tmp;
+        }
+
+        TMP_FontAsset ResolveHudFont()
+        {
+            if (hudFont != null)
+                return hudFont;
+
+            TMP_FontAsset[] loaded = Resources.FindObjectsOfTypeAll<TMP_FontAsset>();
+            for (var i = 0; i < loaded.Length; i++)
+            {
+                TMP_FontAsset font = loaded[i];
+                if (font == null)
+                    continue;
+
+                if (font.name.IndexOf("KERISKEDU", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    hudFont = font;
+                    return font;
+                }
+            }
+
+            return TMP_Settings.defaultFontAsset;
         }
 
         void RefreshHud()
         {
-            if (roundLabel != null) roundLabel.text = $"ROUND {_roundIndex + 1} / {RoundCount}";
-            if (targetTimeLabel != null) targetTimeLabel.text = $"목표  {GetRoundTargetSeconds():0.00}초";
-            if (countdownLabel != null) countdownLabel.text = CountdownText();
-            if (statusLabel != null) statusLabel.gameObject.SetActive(false);
+            int roundNumber = _roundIndex + 1;
+            double target = GetRoundTargetSeconds();
+
+            if (roundLabel != null)
+                roundLabel.text = $"ROUND {roundNumber} / {RoundCount}";
+
+            if (targetTimeLabel != null)
+                targetTimeLabel.text = $"목표  {TimeChallengeLedClock.FormatStopwatch(target, GetRoundDisplayDecimals())}";
+
+            if (countdownLabel != null)
+                countdownLabel.text = CountdownText();
+
+            if (statusLabel != null)
+            {
+                statusLabel.text = string.Empty;
+                if (statusLabel.gameObject.activeSelf)
+                    statusLabel.gameObject.SetActive(false);
+            }
+
+            for (var i = 0; i < SlotCount; i++)
+            {
+                bool show = _participatedMask[i];
+                GameObject slot = GetHudSlot(i);
+                if (slot != null)
+                    slot.SetActive(show);
+
+                if (!show)
+                    continue;
+
+                TMP_Text status = GetArray(playerStatusLabels, i);
+                if (status != null)
+                    status.text = PlayerStatusText(i);
+
+                TMP_Text record = GetArray(playerRecordLabels, i);
+                if (record != null)
+                    record.text = PlayerRecordText(i);
+
+                TMP_Text score = GetArray(playerScoreLabels, i);
+                if (score != null)
+                {
+                    TimeChallengeScoreBoard board = GetArray(playerScoreBoards, i);
+                    int shown = board != null ? board.DisplayedScore : _totalScores[i];
+                    score.text = $"이번 {_roundScores[i]}점  /  합산 {shown}점";
+                }
+            }
+
             RefreshClocks();
+        }
+
+        void TickClockBlinks(float unscaledDeltaTime)
+        {
+            for (var i = 0; i < SlotCount; i++)
+            {
+                TimeChallengeLedClock clock = GetArray(playerClocks, i);
+                if (clock != null)
+                    clock.TickBlink(unscaledDeltaTime);
+            }
+        }
+
+        void BindPlayerClocksFromScene()
+        {
+            var found = new List<TimeChallengeLedClock>(8);
+            SpriteRenderer[] renderers = FindObjectsOfType<SpriteRenderer>(true);
+            for (var i = 0; i < renderers.Length; i++)
+            {
+                SpriteRenderer sr = renderers[i];
+                if (sr == null || !IsLedClockSprite(sr.sprite))
+                    continue;
+
+                sr.sortingOrder = Mathf.Max(sr.sortingOrder, 1);
+                TimeChallengeLedClock clock = sr.GetComponent<TimeChallengeLedClock>();
+                if (clock == null)
+                    clock = sr.gameObject.AddComponent<TimeChallengeLedClock>();
+
+                clock.gameObject.SetActive(true);
+                found.Add(clock);
+            }
+
+            found.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+            playerClocks = new TimeChallengeLedClock[SlotCount];
+            int count = Mathf.Min(SlotCount, found.Count);
+            for (var i = 0; i < count; i++)
+                playerClocks[i] = found[i];
+
+            BindClockTextsFromScene();
+        }
+
+        void BindClockTextsFromScene()
+        {
+            TMP_Text[] all = FindObjectsOfType<TMP_Text>(true);
+            var full = new List<TMP_Text>(8);
+            var pieces = new List<TMP_Text>(24);
+
+            for (var i = 0; i < all.Length; i++)
+            {
+                TMP_Text tmp = all[i];
+                if (tmp == null || IsRuntimeHudText(tmp) || IsScoreBoardText(tmp) || IsReadyLabelText(tmp))
+                    continue;
+
+                string t = tmp.text ?? string.Empty;
+                if (IsFullStopwatchText(t))
+                    full.Add(tmp);
+                else if (IsClockPieceText(t))
+                    pieces.Add(tmp);
+            }
+
+            full.Sort(CompareByScreenX);
+            int fullCount = Mathf.Min(SlotCount, full.Count);
+            for (var i = 0; i < fullCount; i++)
+            {
+                TimeChallengeLedClock clock = GetArray(playerClocks, i);
+                if (clock != null)
+                    clock.AddReadout(full[i]);
+            }
+
+            for (var i = fullCount; i < full.Count; i++)
+            {
+                TimeChallengeLedClock clock = NearestClock(full[i]);
+                if (clock != null)
+                    clock.AddReadout(full[i]);
+            }
+
+            pieces.Sort(CompareByScreenX);
+            if (pieces.Count >= 5 && pieces.Count % 5 == 0)
+            {
+                int groups = pieces.Count / 5;
+                for (var i = 0; i < groups; i++)
+                {
+                    int o = i * 5;
+                    TimeChallengeLedClock clock = NearestClock(pieces[o + 2]);
+                    if (clock == null)
+                        clock = GetArray(playerClocks, i);
+                    if (clock == null)
+                        continue;
+
+                    clock.BindPieces(
+                        pieces[o],
+                        pieces[o + 1],
+                        pieces[o + 2],
+                        pieces[o + 3],
+                        pieces[o + 4]);
+                }
+            }
+            else
+            {
+                for (var i = 0; i < pieces.Count; i++)
+                {
+                    TimeChallengeLedClock clock = NearestClock(pieces[i]);
+                    if (clock != null)
+                        clock.AddReadout(pieces[i]);
+                }
+            }
+        }
+
+        TimeChallengeLedClock NearestClock(TMP_Text tmp)
+        {
+            if (tmp == null || playerClocks == null)
+                return null;
+
+            float x = tmp.transform.position.x;
+            TimeChallengeLedClock best = null;
+            var bestDist = float.MaxValue;
+            for (var i = 0; i < playerClocks.Length; i++)
+            {
+                TimeChallengeLedClock clock = playerClocks[i];
+                if (clock == null)
+                    continue;
+
+                float d = Mathf.Abs(clock.transform.position.x - x);
+                if (d >= bestDist)
+                    continue;
+
+                bestDist = d;
+                best = clock;
+            }
+
+            return best;
+        }
+
+        static int CompareByScreenX(TMP_Text a, TMP_Text b)
+        {
+            float ax = a != null ? a.transform.position.x : 0f;
+            float bx = b != null ? b.transform.position.x : 0f;
+            return ax.CompareTo(bx);
+        }
+
+        static bool IsRuntimeHudText(TMP_Text tmp)
+        {
+            Transform t = tmp.transform;
+            while (t != null)
+            {
+                if (t.name == "TimeChallengeCanvas")
+                    return true;
+                t = t.parent;
+            }
+
+            return false;
+        }
+
+        static bool IsScoreBoardText(TMP_Text tmp)
+        {
+            if (tmp.GetComponentInParent<TimeChallengeScoreBoard>() != null)
+                return true;
+
+            Transform t = tmp.transform;
+            while (t != null)
+            {
+                if (t.name.IndexOf("ScoreBoard", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+                if (t.name.IndexOf("점수판", System.StringComparison.Ordinal) >= 0)
+                    return true;
+                t = t.parent;
+            }
+
+            return false;
+        }
+
+        void BindPlayerScoreBoardsFromScene()
+        {
+            var bound = new TimeChallengeScoreBoard[SlotCount];
+            TimeChallengeScoreBoard[] existing = FindObjectsOfType<TimeChallengeScoreBoard>(true);
+            for (var i = 0; i < existing.Length; i++)
+            {
+                TimeChallengeScoreBoard board = existing[i];
+                if (board == null)
+                    continue;
+
+                int slot = ScoreBoardSlotIndex(board.name);
+                if (slot < 0)
+                    continue;
+
+                bound[slot] = board;
+                board.gameObject.SetActive(true);
+            }
+
+            var unnamed = new List<TimeChallengeScoreBoard>(4);
+            for (var i = 0; i < existing.Length; i++)
+            {
+                TimeChallengeScoreBoard board = existing[i];
+                if (board == null)
+                    continue;
+
+                bool already = false;
+                for (var s = 0; s < SlotCount; s++)
+                {
+                    if (bound[s] == board)
+                    {
+                        already = true;
+                        break;
+                    }
+                }
+
+                if (!already)
+                    unnamed.Add(board);
+            }
+
+            unnamed.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+            var u = 0;
+            for (var i = 0; i < SlotCount && u < unnamed.Count; i++)
+            {
+                if (bound[i] != null)
+                    continue;
+
+                bound[i] = unnamed[u++];
+                bound[i].gameObject.SetActive(true);
+            }
+
+            playerScoreBoards = bound;
+        }
+
+        void HideReadyLabels()
+        {
+            GameObject canvas = GameObject.Find("ReadyCanvas");
+            if (canvas != null)
+                canvas.SetActive(false);
+
+            TMP_Text[] all = FindObjectsOfType<TMP_Text>(true);
+            for (var i = 0; i < all.Length; i++)
+            {
+                TMP_Text tmp = all[i];
+                if (tmp == null || !IsReadyLabelText(tmp))
+                    continue;
+
+                tmp.gameObject.SetActive(false);
+            }
+        }
+
+        static bool IsReadyLabelText(TMP_Text tmp)
+        {
+            Transform t = tmp.transform;
+            while (t != null)
+            {
+                string n = t.name;
+                if (n.IndexOf("Ready_", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+                if (n.IndexOf("ReadyLabel", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+                t = t.parent;
+            }
+
+            return false;
+        }
+
+        static int ScoreBoardSlotIndex(string objectName)
+        {
+            if (string.IsNullOrEmpty(objectName))
+                return -1;
+
+            if (objectName.IndexOf("1P", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return 0;
+            if (objectName.IndexOf("2P", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return 1;
+            if (objectName.IndexOf("3P", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return 2;
+            if (objectName.IndexOf("4P", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return 3;
+
+            return -1;
         }
 
         void SnapScoreBoards()
@@ -58,6 +627,46 @@ namespace MiniParty.Minigames.TimeChallenge
             }
         }
 
+        static bool IsFullStopwatchText(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return false;
+
+            text = text.Trim();
+            if (text.IndexOf(':') >= 0)
+                return text.Length >= 4 && text.Length <= 6 && text[2] == ':';
+
+            int dot = text.IndexOf('.');
+            if (dot <= 0 || dot >= text.Length - 1)
+                return false;
+
+            int frac = text.Length - dot - 1;
+            return frac >= 1 && frac <= 3;
+        }
+
+        static bool IsClockPieceText(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return false;
+
+            text = text.Trim();
+            if (text == ":")
+                return true;
+            return text.Length == 1 && (text[0] == '0' || text[0] == '8' || text[0] == '-');
+        }
+
+        static bool IsLedClockSprite(Sprite sprite)
+        {
+            if (sprite == null)
+                return false;
+
+            string n = sprite.name;
+            if (n.IndexOf("가림", System.StringComparison.Ordinal) >= 0)
+                return false;
+
+            return n.IndexOf("시계", System.StringComparison.Ordinal) >= 0;
+        }
+
         void ApplyOccupiedSlots()
         {
             for (var i = 0; i < SlotCount; i++)
@@ -83,9 +692,47 @@ namespace MiniParty.Minigames.TimeChallenge
             }
         }
 
+        void BindPlayerSeatLabelsFromScene()
+        {
+            TMP_Text[] all = FindObjectsOfType<TMP_Text>(true);
+            for (var i = 0; i < all.Length; i++)
+            {
+                TMP_Text tmp = all[i];
+                if (tmp == null || IsRuntimeHudText(tmp) || IsScoreBoardText(tmp) || IsReadyLabelText(tmp))
+                    continue;
+
+                int slot = SeatLabelSlotIndex(tmp.text);
+                if (slot < 0 || slot >= SlotCount)
+                    continue;
+
+                if (_playerSeatLabels[slot] == null)
+                    _playerSeatLabels[slot] = tmp;
+            }
+        }
+
+        static int SeatLabelSlotIndex(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return -1;
+
+            switch (text.Trim())
+            {
+                case "1P":
+                    return 0;
+                case "2P":
+                    return 1;
+                case "3P":
+                    return 2;
+                case "4P":
+                    return 3;
+                default:
+                    return -1;
+            }
+        }
+
         void ApplySeatLabelPower(int slotIndex, bool occupied)
         {
-            TMP_Text label = playerSeatLabels[slotIndex];
+            TMP_Text label = _playerSeatLabels[slotIndex];
             if (label == null)
                 return;
 
@@ -108,6 +755,8 @@ namespace MiniParty.Minigames.TimeChallenge
                 TimeChallengeLedClock clock = GetArray(playerClocks, i);
                 if (clock == null)
                     continue;
+
+                clock.SetDisplayDecimals(GetRoundDisplayDecimals());
 
                 if (!_participatedMask[i])
                 {
@@ -155,6 +804,31 @@ namespace MiniParty.Minigames.TimeChallenge
             }
         }
 
+        string PlayerStatusText(int i)
+        {
+            if (_phase == Phase.Result)
+                return _stopped[i] ? "기록" : "미STOP";
+
+            return "…";
+        }
+
+        string PlayerRecordText(int i)
+        {
+            if (_phase != Phase.Result)
+                return string.Empty;
+
+            if (!_stopped[i])
+                return "타임아웃";
+
+            int decimals = GetRoundDisplayDecimals();
+            return $"{TimeChallengeLedClock.FormatStopwatch(_records[i], decimals)}  (오차 {TimeChallengeLedClock.FormatStopwatch(_errors[i], decimals)})";
+        }
+
+        GameObject GetHudSlot(int i)
+        {
+            return GetArray(playerHudSlots, i);
+        }
+
         static T GetArray<T>(T[] arr, int i) where T : class
         {
             if (arr == null || i < 0 || i >= arr.Length)
@@ -179,19 +853,13 @@ namespace MiniParty.Minigames.TimeChallenge
 
         void ShowTargetLabelCloseup()
         {
-            if (targetTimeLabel == null || roundTitle == null || hudCamera == null || targetLabelCanvas == null)
+            if (targetTimeLabel == null)
                 return;
 
             CacheTargetLabelRest();
-            _targetCloseupPos = _targetRestPos;
-            if (roundTitle != null && hudCamera != null &&
-                targetTimeLabel.rectTransform.parent is RectTransform parent)
-            {
-                Vector2 screen = RectTransformUtility.WorldToScreenPoint(hudCamera, roundTitle.position);
-                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, hudCamera, out Vector2 local))
-                    _targetCloseupPos = local + new Vector2(0f, -TargetCloseupBelowTitle);
-            }
+            _targetCloseupPos = ResolveTargetCloseupPos();
             SetTargetLabelOnTop(true);
+            targetTimeLabel.transform.SetAsLastSibling();
             _targetSettling = false;
             _targetAnim = 0f;
             _targetAnimFrom = 0f;
@@ -247,11 +915,50 @@ namespace MiniParty.Minigames.TimeChallenge
                 ? TextAlignmentOptions.Center
                 : _targetRestAlign;
         }
+
+        Vector2 ResolveTargetCloseupPos()
+        {
+            if (targetTimeLabel == null)
+                return new Vector2(0f, 160f);
+
+            RectTransform parent = targetTimeLabel.rectTransform.parent as RectTransform;
+            Transform title = null;
+            if (roundSting != null)
+                title = roundSting.transform.Find("Title");
+
+            if (parent != null && title != null)
+            {
+                Canvas hudCanvas = targetTimeLabel.canvas;
+                Camera cam = hudCanvas != null ? hudCanvas.worldCamera : Camera.main;
+                Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam, title.position);
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, cam, out Vector2 local))
+                    return local + new Vector2(0f, -TargetCloseupBelowTitle);
+            }
+
+            return new Vector2(0f, 160f);
+        }
+
         void SetTargetLabelOnTop(bool onTop)
         {
-            if (targetLabelCanvas == null) return;
-            targetLabelCanvas.overrideSorting = onTop;
-            targetLabelCanvas.sortingOrder = onTop ? 50 : 0;
+            if (targetTimeLabel == null)
+                return;
+
+            Canvas canvas = targetTimeLabel.GetComponent<Canvas>();
+            if (onTop)
+            {
+                if (canvas == null)
+                    canvas = targetTimeLabel.gameObject.AddComponent<Canvas>();
+                canvas.overrideSorting = true;
+                canvas.sortingOrder = 50;
+                canvas.worldCamera = Camera.main;
+                return;
+            }
+
+            if (canvas != null)
+            {
+                canvas.overrideSorting = false;
+                canvas.sortingOrder = 0;
+            }
         }
     }
 }

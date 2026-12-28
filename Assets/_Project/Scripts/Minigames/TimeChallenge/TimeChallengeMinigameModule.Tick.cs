@@ -15,11 +15,17 @@ namespace MiniParty.Minigames.TimeChallenge
                 return;
             }
 
+            TickOperatorScoreGrants();
+
             float dt = Time.unscaledDeltaTime;
             _phaseElapsed += dt;
 
             switch (_phase)
             {
+                case Phase.DifficultyUp:
+                    TickTableButtons();
+                    TickDifficultyUp();
+                    break;
                 case Phase.Briefing:
                     TickTableButtons();
                     TickBriefing();
@@ -30,8 +36,8 @@ namespace MiniParty.Minigames.TimeChallenge
                     break;
                 case Phase.Running:
                     TickInput();
-                    TickDebugBackspacePerfect1P();
                     TickDebugForce1PRound1Perfect();
+                    TickDebugBackspacePerfect1P();
                     TickRunningTimeout();
                     break;
                 case Phase.Result:
@@ -40,7 +46,7 @@ namespace MiniParty.Minigames.TimeChallenge
                     break;
             }
 
-            TickOperatorScoreGrants();
+            TickClockBlinks(dt);
             TickScoreBoards(dt);
             TickTargetLabel(dt);
             RefreshHud();

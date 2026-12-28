@@ -2,7 +2,9 @@ using UnityEngine;
 
 namespace MiniParty.Minigames.TimeChallenge
 {
-    /// <summary>네온 테이블을 물리 버튼처럼 눌렸다 뗀다.</summary>
+    /// <summary>
+    /// 네온 테이블을 물리 버튼처럼 눌렸다 떼는 연출만 담당한다.
+    /// </summary>
     public sealed class TimeChallengeTableButton : MonoBehaviour
     {
         [SerializeField] float pressDepth = 22f;
@@ -11,7 +13,7 @@ namespace MiniParty.Minigames.TimeChallenge
 
         Vector3 _restPos;
         Vector3 _restScale;
-        [SerializeField] SpriteRenderer tableRenderer;
+        SpriteRenderer _renderer;
         Color _restColor;
         bool _captured;
         bool _pressed;
@@ -20,7 +22,6 @@ namespace MiniParty.Minigames.TimeChallenge
 
         void Awake()
         {
-            if (tableRenderer == null) Debug.LogWarning("[TimeChallenge] 책상 SpriteRenderer 연결이 없습니다.", this);
             CaptureRest();
         }
 
@@ -28,8 +29,9 @@ namespace MiniParty.Minigames.TimeChallenge
         {
             _restPos = transform.localPosition;
             _restScale = transform.localScale;
-            if (tableRenderer != null)
-                _restColor = tableRenderer.color;
+            _renderer = GetComponent<SpriteRenderer>();
+            if (_renderer != null)
+                _restColor = _renderer.color;
             _captured = true;
         }
 
@@ -46,22 +48,15 @@ namespace MiniParty.Minigames.TimeChallenge
             {
                 transform.localPosition = _restPos + Vector3.down * pressDepth;
                 transform.localScale = new Vector3(_restScale.x, _restScale.y * pressedScaleY, _restScale.z);
-            }
-            else
-            {
-                transform.localPosition = _restPos;
-                transform.localScale = _restScale;
-            }
-
-            ApplyPressedColor();
-        }
-
-        void ApplyPressedColor()
-        {
-            if (tableRenderer == null)
+                if (_renderer != null)
+                    _renderer.color = _restColor * pressedTint;
                 return;
+            }
 
-            tableRenderer.color = _pressed ? _restColor * pressedTint : _restColor;
+            transform.localPosition = _restPos;
+            transform.localScale = _restScale;
+            if (_renderer != null)
+                _renderer.color = _restColor;
         }
     }
 }

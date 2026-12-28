@@ -15,9 +15,15 @@ namespace MiniParty.Minigames.TimeChallenge
             _phase = Phase.Idle;
             _roundIndex = 0;
 
-            ValidateSceneReferences();
-            StopPerfectHitVideos();
-            if (exitScreenFader != null) exitScreenFader.SetInstant(0f);
+            BindPlayerClocksFromScene();
+            BindPlayerTablesFromScene();
+            BindPlayerScoreBoardsFromScene();
+            BindPlayerSeatLabelsFromScene();
+            HideReadyLabels();
+            EnsureRuntimeHud();
+            EnsureStopwatchClickAudio();
+            BindDifficultyUpVisuals();
+            HideDifficultyUp();
 
             var anyPlaying = false;
             for (var i = 0; i < SlotCount; i++)
@@ -38,7 +44,7 @@ namespace MiniParty.Minigames.TimeChallenge
             if (!anyPlaying)
             {
                 Debug.LogWarning("[TimeChallenge] 참가자가 없어 게임을 시작하지 않습니다.", this);
-                _running = false;
+                CompleteSession();
                 return;
             }
 

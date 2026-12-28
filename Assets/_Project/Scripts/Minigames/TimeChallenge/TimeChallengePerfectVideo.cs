@@ -1,69 +1,55 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
 namespace MiniParty.Minigames.TimeChallenge
 {
-    /// <summary>씬에 저장한 슬롯별 영상·오디오·출력 텍스처를 재생한다.</summary>
+    /// <summary>
+    /// 목표 시간 적중 시 해당 플레이어 책상을 가리는 정사각형으로 영상을 재생하고,
+    /// 화면 중앙으로 옮기며 키운다.
+    /// </summary>
     public sealed class TimeChallengePerfectVideo : MonoBehaviour
     {
-        [SerializeField] VideoPlayer player;
-        [SerializeField] AudioSource audioSource;
-        [SerializeField] RawImage image;
-        [SerializeField] AspectRatioFitter aspectFitter;
-
+        const int OverlaySort = 80;
         const float CenterMoveSeconds = 2f;
         const float CenterScale = 5f;
 
-        float stopAt = -1f;
-        float audioGain = 1f;
-        RectTransform _rect;
-        bool _homeCached;
-        Vector2 _homeAnchored;
-        Vector3 _homeScale;
+        static readonly List<TimeChallengePerfectVideo> Active =
+            new List<TimeChallengePerfectVideo>(4);
+
+        VideoPlayer _player;
+        AudioSource _audio;
+        RenderTexture _rt;
+        bool _started;
+        float _stopAt = -1f;
+        float _audioGain = 1f;
+        Vector3 _homePos;
+        Vector3 _homeScale = Vector3.one;
+        Vector3 _centerPos;
         float _moveStart = -1f;
 
-        public bool PlaybackBegan { get; private set; }
-
-        public void Play(float volume, float seconds)
+        public static void PlayOver(
+            TimeChallengeLedClock clock,
+            TimeChallengeTableButton table,
+            VideoClip clip,
+            float volume,
+            float playSeconds)
         {
-            PlaybackBegan = false;
-            if (player == null || player.clip == null || player.targetTexture == null ||
-                audioSource == null || image == null || aspectFitter == null)
-            {
-                PlaybackBegan = true;
-                Debug.LogWarning("[TimeChallenge] 적중 영상 Inspector 연결이 없습니다.", this);
+            if (clip == null)
                 return;
-            }
-            Stop();
-            RestoreHome();
-            gameObject.SetActive(true);
-            stopAt = Time.unscaledTime + Mathf.Max(0.2f, seconds);
-            audioGain = Mathf.Max(0.01f, volume);
-            audioSource.volume = Mathf.Clamp01(audioGain);
-            image.enabled = false;
-            player.prepareCompleted += OnPrepared;
-            player.errorReceived += OnVideoError;
-            player.Prepare();
-        }
 
-        void OnPrepared(VideoPlayer source)
-        {
-            if (stopAt < 0f) return;
-            if (source.width > 16 && source.height > 16)
-                aspectFitter.aspectRatio = source.width / (float)source.height;
-            PlaybackBegan = true;
-            image.enabled = true;
-            source.Play();
-            _moveStart = Time.unscaledTime;
-            ApplyCenterMove(0f);
-        }
+            if (clock == null && table == null)
+                return;
 
-        void OnVideoError(VideoPlayer source, string message)
-        {
-            PlaybackBegan = true;
-            Debug.LogWarning("[TimeChallenge] 적중 영상 재생 실패: " + message, this);
-            Stop();
+            if (!TryGetStartBounds(clock, table, out Bounds bounds))
+                return;
+
+            var go = new GameObject("PerfectHitVideo", typeof(RectTransform));
+            var overlay = go.AddComponent<TimeChallengePerfectVideo>();
+            overlay._stopAt = Time.unscaledTime + Mathf.Max(0.2f, playSeconds);
+            overlay.Build(bounds, clip, volume);
+            Active.Add(overlay);
         }
 
         void Update()
@@ -74,75 +60,190 @@ namespace MiniParty.Minigames.TimeChallenge
                 ApplyCenterMove(t);
             }
 
-            if (stopAt > 0f && Time.unscaledTime >= stopAt) Stop();
+            if (_stopAt > 0f && Time.unscaledTime >= _stopAt)
+                Destroy(gameObject);
         }
 
-        public void Stop()
+        public static void StopAll()
         {
-            ReleasePlayback();
-            RestoreHome();
-            gameObject.SetActive(false);
+            for (var i = Active.Count - 1; i >= 0; i--)
+            {
+                TimeChallengePerfectVideo overlay = Active[i];
+                if (overlay != null)
+                    Destroy(overlay.gameObject);
+            }
+
+            Active.Clear();
         }
 
-        void RestoreHome()
+        void OnDestroy()
         {
-            CacheHome();
-            _moveStart = -1f;
-            _rect.anchoredPosition = _homeAnchored;
-            _rect.localScale = _homeScale;
+            Active.Remove(this);
+            if (_player != null)
+            {
+                _player.prepareCompleted -= OnPrepared;
+                _player.Stop();
+                _player.targetTexture = null;
+            }
+
+            if (_rt != null)
+            {
+                _rt.Release();
+                Destroy(_rt);
+                _rt = null;
+            }
         }
 
-        void CacheHome()
+        void Build(Bounds bounds, VideoClip clip, float volume)
         {
-            if (_rect == null)
-                _rect = (RectTransform)transform;
-            if (_homeCached)
-                return;
+            var root = (RectTransform)transform;
+            root.anchorMin = new Vector2(0.5f, 0.5f);
+            root.anchorMax = new Vector2(0.5f, 0.5f);
+            root.pivot = new Vector2(0.5f, 0.5f);
+            float side = Mathf.Max(8f, Mathf.Max(bounds.size.x, bounds.size.y));
+            root.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, side);
+            root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, side);
+            root.localScale = Vector3.one;
+            root.position = new Vector3(bounds.center.x, bounds.center.y, 0f);
 
-            _homeAnchored = _rect.anchoredPosition;
-            _homeScale = _rect.localScale;
-            _homeCached = true;
+            _homePos = root.position;
+            _homeScale = root.localScale;
+            _centerPos = ScreenCenter();
+
+            var canvas = gameObject.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.worldCamera = Camera.main;
+            canvas.sortingOrder = OverlaySort;
+            gameObject.AddComponent<RectMask2D>();
+
+            var imageGo = new GameObject("Video", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            imageGo.transform.SetParent(transform, false);
+            var imageRt = imageGo.GetComponent<RectTransform>();
+            imageRt.anchorMin = Vector2.zero;
+            imageRt.anchorMax = Vector2.one;
+            imageRt.offsetMin = Vector2.zero;
+            imageRt.offsetMax = Vector2.zero;
+
+            var image = imageGo.GetComponent<RawImage>();
+            image.color = Color.white;
+            image.raycastTarget = false;
+
+            _audio = gameObject.AddComponent<AudioSource>();
+            _audio.playOnAwake = false;
+            _audio.loop = true;
+            _audio.spatialBlend = 0f;
+            _audioGain = Mathf.Max(0.01f, volume);
+            _audio.volume = Mathf.Clamp01(_audioGain);
+
+            _player = gameObject.AddComponent<VideoPlayer>();
+            _player.playOnAwake = false;
+            _player.isLooping = true;
+            _player.skipOnDrop = true;
+            _player.waitForFirstFrame = true;
+            _player.renderMode = VideoRenderMode.RenderTexture;
+            _player.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            _player.prepareCompleted += OnPrepared;
+
+            _player.source = VideoSource.VideoClip;
+            _player.clip = clip;
+
+            _rt = new RenderTexture(720, 720, 0, RenderTextureFormat.ARGB32)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            _rt.Create();
+            _player.targetTexture = _rt;
+            image.texture = _rt;
+
+            _player.controlledAudioTrackCount = 1;
+            _player.EnableAudioTrack(0, true);
+            _player.SetTargetAudioSource(0, _audio);
+            _player.SetDirectAudioVolume(0, 1f);
+            _player.Prepare();
         }
 
         void ApplyCenterMove(float t)
         {
-            CacheHome();
-            _rect.anchoredPosition = Vector2.Lerp(_homeAnchored, ScreenCenterLocal(), t);
-            _rect.localScale = _homeScale * Mathf.Lerp(1f, CenterScale, t);
+            transform.position = Vector3.Lerp(_homePos, _centerPos, t);
+            transform.localScale = _homeScale * Mathf.Lerp(1f, CenterScale, t);
         }
 
-        Vector2 ScreenCenterLocal()
+        static Vector3 ScreenCenter()
         {
-            Canvas canvas = _rect.GetComponent<Canvas>();
-            Camera cam = canvas != null ? canvas.worldCamera : null;
-            Vector3 world = cam != null
-                ? new Vector3(cam.transform.position.x, cam.transform.position.y, _rect.position.z)
-                : new Vector3(960f, 540f, _rect.position.z);
-            Vector3 local = _rect.parent != null ? _rect.parent.InverseTransformPoint(world) : world;
-            return new Vector2(local.x, local.y);
-        }
+            Camera cam = Camera.main;
+            if (cam != null)
+                return new Vector3(cam.transform.position.x, cam.transform.position.y, 0f);
 
-        void OnDisable() => ReleasePlayback();
-
-        void ReleasePlayback()
-        {
-            stopAt = -1f;
-            if (player != null)
-            {
-                player.prepareCompleted -= OnPrepared;
-                player.errorReceived -= OnVideoError;
-                player.Stop();
-            }
-            if (audioSource != null) audioSource.Stop();
-            if (image != null) image.enabled = false;
+            return new Vector3(960f, 540f, 0f);
         }
 
         void OnAudioFilterRead(float[] data, int channels)
         {
-            float gain = audioGain;
-            if (gain <= 1.01f || data == null) return;
-            for (int i = 0; i < data.Length; i++)
+            float gain = _audioGain;
+            if (gain <= 1.01f || data == null)
+                return;
+
+            for (var i = 0; i < data.Length; i++)
                 data[i] = Mathf.Clamp(data[i] * gain, -1f, 1f);
+        }
+
+        void OnPrepared(VideoPlayer source)
+        {
+            if (source == null || _started)
+                return;
+
+            _started = true;
+            source.Play();
+            if (_audio != null && !_audio.isPlaying)
+                _audio.Play();
+
+            _moveStart = Time.unscaledTime;
+            ApplyCenterMove(0f);
+        }
+
+        static bool TryGetStartBounds(TimeChallengeLedClock clock, TimeChallengeTableButton table, out Bounds bounds)
+        {
+            bounds = new Bounds();
+            if (TryGetSpriteBounds(table != null ? table.transform : null, out bounds))
+                return true;
+
+            return TryGetSpriteBounds(clock != null ? clock.transform : null, out bounds);
+        }
+
+        static bool TryGetSpriteBounds(Transform root, out Bounds bounds)
+        {
+            bounds = new Bounds();
+            if (root == null)
+                return false;
+
+            SpriteRenderer self = root.GetComponent<SpriteRenderer>();
+            if (self != null && self.sprite != null)
+            {
+                bounds = self.bounds;
+                return true;
+            }
+
+            SpriteRenderer[] renderers = root.GetComponentsInChildren<SpriteRenderer>(true);
+            var any = false;
+            for (var i = 0; i < renderers.Length; i++)
+            {
+                SpriteRenderer sr = renderers[i];
+                if (sr == null || sr.sprite == null)
+                    continue;
+
+                if (!any)
+                {
+                    bounds = sr.bounds;
+                    any = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(sr.bounds);
+                }
+            }
+
+            return any;
         }
     }
 }

@@ -7,13 +7,13 @@ namespace MiniParty.Minigames.TimeChallenge
     public sealed partial class TimeChallengeMinigameModule
     {
         [Header("표시")]
-        [SerializeField] string displayName = "스톱워치";
+        [SerializeField] string displayName = "시간 맞추기 챌린지";
 
         [Header("라운드")]
         [SerializeField] double round1Seconds = DefaultRound1Seconds;
-        [Tooltip("2·3라운드 목표시간 최소(초). 시계 01:00.")]
+        [Tooltip("2~5라운드 목표시간 최소(초).")]
         [SerializeField] double randomTargetMinSeconds = DefaultRandomTargetMinSeconds;
-        [Tooltip("2·3라운드 목표시간 최대(초). 시계 07:00.")]
+        [Tooltip("2~5라운드 목표시간 최대(초).")]
         [SerializeField] double randomTargetMaxSeconds = DefaultRandomTargetMaxSeconds;
         [SerializeField] double timeoutExtraSeconds = DefaultTimeoutExtraSeconds;
         [SerializeField] float countdownStepSeconds = DefaultCountdownStepSeconds;
@@ -22,24 +22,27 @@ namespace MiniParty.Minigames.TimeChallenge
         [SerializeField] float briefingSeconds = DefaultBriefingSeconds;
 
         [Header("공통 HUD")]
+        [SerializeField] TMP_FontAsset hudFont;
         [SerializeField] TMP_Text roundLabel;
         [SerializeField] TMP_Text targetTimeLabel;
         [SerializeField] TMP_Text countdownLabel;
         [SerializeField] TMP_Text statusLabel;
-        [Tooltip("라운드 안내. 글꼴은 씬의 Title/Subtitle TMP에서 지정합니다.")]
+        [Tooltip("라운드 1 안내. Title/Subtitle Font Asset 또는 이 컴포넌트 Font 로 한글 폰트를 바꿀 수 있습니다.")]
         [SerializeField] TimeChallengeRoundSting roundSting;
 
-        [SerializeField] TMP_Text[] playerSeatLabels = new TMP_Text[SlotCount];
-        [SerializeField] RectTransform roundTitle;
-        [SerializeField] Camera hudCamera;
-        [SerializeField] Canvas targetLabelCanvas;
+        [Header("슬롯 HUD (1P~4P)")]
+        [SerializeField] GameObject[] playerHudSlots = new GameObject[SlotCount];
+        [SerializeField] TMP_Text[] playerStatusLabels = new TMP_Text[SlotCount];
+        [SerializeField] TMP_Text[] playerRecordLabels = new TMP_Text[SlotCount];
+        [SerializeField] TMP_Text[] playerScoreLabels = new TMP_Text[SlotCount];
+        [SerializeField] TMP_Text[] playerReadyLabels = new TMP_Text[SlotCount];
 
         [Header("플레이어 LED 시계")]
-        [Tooltip("씬에 둔 꺼진 LED 시계. 0=1P. Inspector에서 슬롯 번호 순서대로 연결.")]
+        [Tooltip("씬에 둔 꺼진 LED 시계. 0=1P. 비어 있으면 왼쪽부터 자동 연결.")]
         [SerializeField] TimeChallengeLedClock[] playerClocks = new TimeChallengeLedClock[SlotCount];
 
         [Header("책상 아래 점수판")]
-        [Tooltip("씬에 둔 점수판. 0=1P. Inspector에서 슬롯 번호 순서대로 연결.")]
+        [Tooltip("씬에 둔 점수판. 0=1P. 비어 있으면 왼쪽부터 자동 연결.")]
         [SerializeField] TimeChallengeScoreBoard[] playerScoreBoards = new TimeChallengeScoreBoard[SlotCount];
         [SerializeField] float scoreCountDuration = 0.85f;
 

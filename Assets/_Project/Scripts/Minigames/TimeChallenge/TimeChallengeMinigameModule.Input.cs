@@ -5,6 +5,19 @@ namespace MiniParty.Minigames.TimeChallenge
 {
     public sealed partial class TimeChallengeMinigameModule
     {
+        void TickOperatorScoreGrants()
+        {
+            int grant = TimeChallengeRanking.ScoreForErrorUnits(1, GetRoundDisplayDecimals());
+            for (var i = 0; i < SlotCount; i++)
+            {
+                if (!_participatedMask[i] || !OperatorScoreGrantInput.WasPressed(i))
+                    continue;
+
+                _totalScores[i] += grant;
+                GetArray(playerScoreBoards, i)?.AnimateTo(_totalScores[i]);
+            }
+        }
+
         void TickInput()
         {
             TickTableButtons();
