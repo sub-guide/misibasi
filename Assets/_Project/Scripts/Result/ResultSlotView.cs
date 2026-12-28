@@ -9,10 +9,10 @@ namespace MiniParty.Result
     {
         const string PracticeDash = "-";
 
-        static readonly Color RankGold = new Color(1f, 1f, 0f, 1f);
-        static readonly Color RankSilver = new Color(0.75f, 0.75f, 0.78f, 1f);
-        static readonly Color RankBronze = new Color(0.80f, 0.50f, 0.20f, 1f);
-        static readonly Color RankGray = new Color(0.72f, 0.72f, 0.74f, 1f);
+        static readonly Color RankGold = new Color32(255, 212, 127, 255);
+        static readonly Color RankSilver = new Color32(224, 232, 225, 255);
+        static readonly Color RankBronze = new Color32(224, 232, 225, 255);
+        static readonly Color RankGray = new Color32(224, 232, 225, 255);
 
         [Header("등수 · 점수")]
         [Tooltip("슬롯 자식 RankText.")]
@@ -38,13 +38,13 @@ namespace MiniParty.Result
 
             if (practice)
             {
-                ApplyRank(PracticeDash, Color.white);
+                ApplyRank(PracticeDash, RankGray);
                 ApplyScore(PracticeDash);
                 return;
             }
 
             ApplyRank(FormatRankLabel(rank), GetRankColor(rank));
-            ApplyScore(score.ToString());
+            ApplyScore(score.ToString("N0"));
         }
 
         void SetRankScoreVisible(bool visible)
@@ -75,7 +75,7 @@ namespace MiniParty.Result
             if (scoreText == null)
                 return;
 
-            scoreText.text = $"SCORE\n\n{value}";
+            scoreText.text = $"<size=50%><color=#B5C7BA>SCORE</color></size>\n{value}";
         }
 
         static string FormatRankLabel(int rank)
