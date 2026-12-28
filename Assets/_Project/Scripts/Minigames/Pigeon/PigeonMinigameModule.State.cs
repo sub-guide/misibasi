@@ -20,11 +20,18 @@ namespace MiniParty.Minigames.Pigeon
             Reverse
         }
 
+        enum RamenKind
+        {
+            Shin,
+            Bul
+        }
+
         struct FloorPile
         {
             public GameObject Go;
             public Collider2D Col;
             public SpriteRenderer Sr;
+            public RamenKind Kind;
         }
 
         MinigameContext _ctx;
@@ -32,14 +39,15 @@ namespace MiniParty.Minigames.Pigeon
         readonly bool[] _participatedMask = new bool[SlotCount];
 
         bool _pourArmed;
-        PourPhase _pourPhase;
-        float _pourElapsed;
-        float _pourClipDuration;
         int _nextSortingOrder;
 
-        Vector2[] _pourJitters;
-        int _pourJitterCount;
-        int _pourJitterIndex;
+        readonly PourPhase[] _pourPhase = new PourPhase[PourCupCount];
+        readonly float[] _pourElapsed = new float[PourCupCount];
+        readonly float[] _pourClipDuration = new float[PourCupCount];
+        readonly float[] _pourDelayWait = new float[PourCupCount];
+        readonly Vector2[][] _pourJitters = new Vector2[PourCupCount][];
+        readonly int[] _pourJitterCount = new int[PourCupCount];
+        readonly int[] _pourJitterIndex = new int[PourCupCount];
 
         readonly List<FloorPile> _floorPiles = new List<FloorPile>();
         readonly PeckPhase[] _peckPhase = new PeckPhase[SlotCount];

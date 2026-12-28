@@ -46,7 +46,10 @@ namespace MiniParty.Minigames.Pigeon
 
             _pourArmed = TryArmPour();
             if (_pourArmed)
-                StartPourForward();
+            {
+                StartPourDelay(0, includeCooldown: false);
+                StartPourDelay(1, includeCooldown: false);
+            }
         }
     }
 }

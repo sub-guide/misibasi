@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 96121c5fb478d054993569aae7cecc1a
+guid: 25c4f21550dfb2045bda30576a1cdcd2
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -110,13 +110,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: CupNoodleAnimation_0
+      name: Shin_1
       rect:
         serializedVersion: 2
-        x: 52
-        y: 796
-        width: 167
-        height: 206
+        x: 150
+        y: 722
+        width: 361
+        height: 480
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -124,20 +124,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 214f31a6079192447bc67ab2f29fa9fa
-      internalID: 1015330190
+      spriteID: 8077d4c209f5d25438f2a5f4eff6a4b2
+      internalID: 1124920097
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CupNoodleAnimation_1
+      name: Shin_2
       rect:
         serializedVersion: 2
-        x: 947
-        y: 801
-        width: 206
-        height: 202
+        x: 650
+        y: 758
+        width: 481
+        height: 419
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -145,20 +145,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4dfe70f3e5981364182d3f351f0a0cb9
-      internalID: 78828102
+      spriteID: cc6ab914983408b42b9f033693fb2d61
+      internalID: -897044162
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CupNoodleAnimation_2
+      name: Shin_3
       rect:
         serializedVersion: 2
-        x: 1252
-        y: 777
-        width: 208
-        height: 214
+        x: 30
+        y: 82
+        width: 497
+        height: 530
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -166,20 +166,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 15d9ebf4ff4a07142895bb81ae6daed3
-      internalID: 1357227250
+      spriteID: 7fa783b724d23f345ab69699c20831bb
+      internalID: 873799036
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CupNoodleAnimation_3
+      name: Shin_4
       rect:
         serializedVersion: 2
-        x: 9
-        y: 518
-        width: 230
-        height: 242
+        x: 653
+        y: 30
+        width: 545
+        height: 581
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -187,8 +187,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: eb8174243a1a86a4294c07a95ff56830
-      internalID: 1236367682
+      spriteID: e60a1fd703563834bbd9ae8232fa77bf
+      internalID: -903823246
       vertices: []
       indices: 
       edges: []
@@ -204,10 +204,10 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      CupNoodleAnimation_0: 1015330190
-      CupNoodleAnimation_1: 78828102
-      CupNoodleAnimation_2: 1357227250
-      CupNoodleAnimation_3: 1236367682
+      Shin_1: 1124920097
+      Shin_2: -897044162
+      Shin_3: 873799036
+      Shin_4: -903823246
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

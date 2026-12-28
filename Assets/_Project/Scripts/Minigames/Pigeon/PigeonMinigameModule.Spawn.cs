@@ -6,13 +6,15 @@ namespace MiniParty.Minigames.Pigeon
     {
         bool TryArmPour()
         {
-            if (noodlePrefab == null || cupNoodle == null || noodlePosition == null || cupAnimator == null)
+            if (shinNoodlePrefab == null || bulNoodlePrefab == null ||
+                cupNoodleShin == null || cupAnimatorShin == null || shinNoodlePosition == null ||
+                cupNoodleBul == null || cupAnimatorBul == null || bulNoodlePosition == null)
             {
-                Debug.LogError("[PigeonMinigameModule] noodlePrefab / cupNoodle / cupAnimator / noodlePosition 을 Inspector에 연결하세요.");
+                Debug.LogError("[PigeonMinigameModule] shinNoodlePrefab / bulNoodlePrefab / cupNoodleShin / cupAnimatorShin / shinNoodlePosition / cupNoodleBul / cupAnimatorBul / bulNoodlePosition 을 Inspector에 연결하세요.");
                 return false;
             }
 
-            cupNoodle.SetActive(false);
+            HideBothCups();
             if (soup != null)
                 soup.SetActive(false);
             return true;
@@ -23,40 +25,78 @@ namespace MiniParty.Minigames.Pigeon
             if (!_pourArmed)
                 return;
 
-            _pourElapsed += dt;
+            for (var cupIndex = 0; cupIndex < PourCupCount; cupIndex++)
+                TickCupPour(cupIndex, dt);
+        }
 
-            switch (_pourPhase)
+        void TickCupPour(int cupIndex, float dt)
+        {
+            _pourElapsed[cupIndex] += dt;
+
+            switch (_pourPhase[cupIndex])
             {
                 case PourPhase.Forward:
-                    if (_pourElapsed >= _pourClipDuration)
-                        FinishForwardAndBeginPileWave();
+                    if (_pourElapsed[cupIndex] >= _pourClipDuration[cupIndex])
+                        FinishForwardAndBeginPileWave(cupIndex);
                     break;
                 case PourPhase.Spawning:
-                    TickPileWave();
+                    TickPileWave(cupIndex);
                     break;
                 case PourPhase.Reverse:
-                    if (_pourElapsed >= _pourClipDuration)
-                        FinishReverseAndCooldown();
+                    if (_pourElapsed[cupIndex] >= _pourClipDuration[cupIndex])
+                        FinishReverseAndCooldown(cupIndex);
                     break;
                 case PourPhase.Cooldown:
-                    if (_pourElapsed >= Mathf.Max(0f, pourCooldown))
-                        StartPourForward();
+                    if (_pourElapsed[cupIndex] >= _pourDelayWait[cupIndex])
+                        StartPourForward(cupIndex);
                     break;
             }
         }
 
-        void StartPourForward()
+        void StartPourDelay(int cupIndex, bool includeCooldown)
         {
-            _pourPhase = PourPhase.Forward;
-            _pourElapsed = 0f;
-            _pourClipDuration = ResolveCupPourDuration();
+            _pourPhase[cupIndex] = PourPhase.Cooldown;
+            _pourElapsed[cupIndex] = 0f;
+            float cooldown = includeCooldown ? Mathf.Max(0f, pourCooldown) : 0f;
+            _pourDelayWait[cupIndex] = cooldown + NextPourStartDelay();
+        }
 
-            PlaceNoodlePositionOnScreen();
-            if (soup != null)
+        float NextPourStartDelay()
+        {
+            float min = pourStartDelayMinSeconds;
+            float max = pourStartDelayMaxSeconds;
+            if (min > max)
+            {
+                float swap = min;
+                min = max;
+                max = swap;
+            }
+
+            min = Mathf.Max(0f, min);
+            max = Mathf.Max(min, max);
+            return Random.Range(min, max);
+        }
+
+        void StartPourForward(int cupIndex)
+        {
+            RamenKind kind = KindFromCupIndex(cupIndex);
+            _pourPhase[cupIndex] = PourPhase.Forward;
+            _pourElapsed[cupIndex] = 0f;
+
+            if (kind == RamenKind.Shin && soup != null)
                 soup.SetActive(false);
-            cupNoodle.SetActive(true);
-            cupAnimator.Play(CupPourForwardState, 0, 0f);
-            cupAnimator.Update(0f);
+
+            Animator anim = GetCupAnimator(kind);
+            GameObject cup = GetCup(kind);
+            Transform position = GetNoodlePosition(kind);
+            if (anim == null || cup == null || position == null)
+                return;
+
+            _pourClipDuration[cupIndex] = ResolveCupPourDuration(anim, kind);
+            PlaceNoodlePositionOnScreen(position);
+            cup.SetActive(true);
+            anim.Play(GetPourForwardState(kind), 0, 0f);
+            anim.Update(0f);
             PlayPourSfx();
         }
 
@@ -68,42 +108,42 @@ namespace MiniParty.Minigames.Pigeon
             peckSfxSource.PlayOneShot(pourSfxClip);
         }
 
-        void FinishForwardAndBeginPileWave()
+        void FinishForwardAndBeginPileWave(int cupIndex)
         {
-            PreparePileWave();
-            _pourPhase = PourPhase.Spawning;
-            _pourElapsed = 0f;
-            if (_pourJitterCount > 0)
+            PreparePileWave(cupIndex);
+            _pourPhase[cupIndex] = PourPhase.Spawning;
+            _pourElapsed[cupIndex] = 0f;
+            if (_pourJitterCount[cupIndex] > 0 && KindFromCupIndex(cupIndex) == RamenKind.Shin)
                 PlaySoupOnce();
-            SpawnNextPile();
-            if (_pourJitterIndex >= _pourJitterCount)
-                StartPourReverse();
+            SpawnNextPile(cupIndex);
+            if (_pourJitterIndex[cupIndex] >= _pourJitterCount[cupIndex])
+                StartPourReverse(cupIndex);
         }
 
-        void TickPileWave()
+        void TickPileWave(int cupIndex)
         {
-            if (_pourJitterIndex >= _pourJitterCount)
+            if (_pourJitterIndex[cupIndex] >= _pourJitterCount[cupIndex])
             {
-                StartPourReverse();
+                StartPourReverse(cupIndex);
                 return;
             }
 
             float stagger = Mathf.Max(0f, pileSpawnStagger);
             if (stagger <= 0f)
             {
-                while (_pourJitterIndex < _pourJitterCount)
-                    SpawnNextPile();
-                StartPourReverse();
+                while (_pourJitterIndex[cupIndex] < _pourJitterCount[cupIndex])
+                    SpawnNextPile(cupIndex);
+                StartPourReverse(cupIndex);
                 return;
             }
 
-            if (_pourElapsed < stagger)
+            if (_pourElapsed[cupIndex] < stagger)
                 return;
 
-            _pourElapsed = 0f;
-            SpawnNextPile();
-            if (_pourJitterIndex >= _pourJitterCount)
-                StartPourReverse();
+            _pourElapsed[cupIndex] = 0f;
+            SpawnNextPile(cupIndex);
+            if (_pourJitterIndex[cupIndex] >= _pourJitterCount[cupIndex])
+                StartPourReverse(cupIndex);
         }
 
         void PlaySoupOnce()
@@ -118,98 +158,167 @@ namespace MiniParty.Minigames.Pigeon
             soupAnimator.Update(0f);
         }
 
-        void StartPourReverse()
+        void StartPourReverse(int cupIndex)
         {
-            _pourPhase = PourPhase.Reverse;
-            _pourElapsed = 0f;
-            cupAnimator.Play(CupPourReverseState, 0, 0f);
-            cupAnimator.Update(0f);
+            _pourPhase[cupIndex] = PourPhase.Reverse;
+            _pourElapsed[cupIndex] = 0f;
+            RamenKind kind = KindFromCupIndex(cupIndex);
+            Animator anim = GetCupAnimator(kind);
+            if (anim == null)
+            {
+                FinishReverseAndCooldown(cupIndex);
+                return;
+            }
+
+            anim.Play(GetPourReverseState(kind), 0, 0f);
+            anim.Update(0f);
         }
 
-        void FinishReverseAndCooldown()
+        void FinishReverseAndCooldown(int cupIndex)
         {
-            cupNoodle.SetActive(false);
-            _pourPhase = PourPhase.Cooldown;
-            _pourElapsed = 0f;
+            GameObject cup = GetCup(KindFromCupIndex(cupIndex));
+            if (cup != null)
+                cup.SetActive(false);
+            StartPourDelay(cupIndex, includeCooldown: true);
         }
 
-        float ResolveCupPourDuration()
+        float ResolveCupPourDuration(Animator anim, RamenKind kind)
         {
             if (cupPourDuration > 0f)
                 return cupPourDuration;
 
-            RuntimeAnimatorController ctrl = cupAnimator.runtimeAnimatorController;
-            if (ctrl != null)
+            if (anim != null)
             {
-                AnimationClip[] clips = ctrl.animationClips;
-                if (clips != null && clips.Length > 0 && clips[0] != null && clips[0].length > 0f)
-                    return clips[0].length;
+                RuntimeAnimatorController ctrl = anim.runtimeAnimatorController;
+                if (ctrl != null)
+                {
+                    AnimationClip[] clips = ctrl.animationClips;
+                    if (clips != null)
+                    {
+                        string clipName = kind == RamenKind.Bul ? BulPourForwardState : ShinPourForwardState;
+                        for (var i = 0; i < clips.Length; i++)
+                        {
+                            if (clips[i] != null && clips[i].name == clipName && clips[i].length > 0f)
+                                return clips[i].length;
+                        }
+
+                        if (clips.Length > 0 && clips[0] != null && clips[0].length > 0f)
+                            return clips[0].length;
+                    }
+                }
             }
 
             return DefaultCupPourDuration;
         }
 
-        void PlaceNoodlePositionOnScreen()
+        void PlaceNoodlePositionOnScreen(Transform position)
         {
-            if (playCamera == null || !playCamera.orthographic)
+            if (position == null || playCamera == null || !playCamera.orthographic)
                 return;
 
             float h = playCamera.orthographicSize;
             float w = h * playCamera.aspect;
             Vector3 cam = playCamera.transform.position;
-            Vector3 p = noodlePosition.position;
+            Vector3 p = position.position;
             p.x = Random.Range(cam.x - w, cam.x + w);
             p.y = Random.Range(cam.y - h, cam.y + h);
-            noodlePosition.position = p;
+            position.position = p;
         }
 
-        void PreparePileWave()
+        void PreparePileWave(int cupIndex)
         {
             int count = Mathf.Max(0, pilesPerPour);
             float radius = Mathf.Max(0f, spawnJitterRadius);
 
-            if (_pourJitters == null || _pourJitters.Length < count)
-                _pourJitters = new Vector2[Mathf.Max(count, 1)];
+            if (_pourJitters[cupIndex] == null || _pourJitters[cupIndex].Length < count)
+                _pourJitters[cupIndex] = new Vector2[Mathf.Max(count, 1)];
 
-            _pourJitterCount = count;
-            _pourJitterIndex = 0;
+            _pourJitterCount[cupIndex] = count;
+            _pourJitterIndex[cupIndex] = 0;
 
+            Vector2[] jitters = _pourJitters[cupIndex];
             for (var i = 0; i < count; i++)
-                _pourJitters[i] = radius > 0f ? Random.insideUnitCircle * radius : Vector2.zero;
+                jitters[i] = radius > 0f ? Random.insideUnitCircle * radius : Vector2.zero;
 
             for (var i = 1; i < count; i++)
             {
-                Vector2 key = _pourJitters[i];
+                Vector2 key = jitters[i];
                 int j = i - 1;
-                while (j >= 0 && _pourJitters[j].sqrMagnitude > key.sqrMagnitude)
+                while (j >= 0 && jitters[j].sqrMagnitude > key.sqrMagnitude)
                 {
-                    _pourJitters[j + 1] = _pourJitters[j];
+                    jitters[j + 1] = jitters[j];
                     j--;
                 }
 
-                _pourJitters[j + 1] = key;
+                jitters[j + 1] = key;
             }
         }
 
-        void SpawnNextPile()
+        void SpawnNextPile(int cupIndex)
         {
-            if (_pourJitterIndex >= _pourJitterCount || noodlePrefab == null || noodlePosition == null)
+            RamenKind kind = KindFromCupIndex(cupIndex);
+            GameObject prefab = GetNoodlePrefab(kind);
+            Transform position = GetNoodlePosition(kind);
+            if (_pourJitterIndex[cupIndex] >= _pourJitterCount[cupIndex] || prefab == null || position == null)
                 return;
 
-            Vector2 jitter = _pourJitters[_pourJitterIndex];
-            _pourJitterIndex++;
+            Vector2 jitter = _pourJitters[cupIndex][_pourJitterIndex[cupIndex]];
+            _pourJitterIndex[cupIndex]++;
 
-            Transform parent = pileParent != null ? pileParent : noodlePosition.parent;
-            Vector3 world = noodlePosition.TransformPoint(new Vector3(jitter.x, jitter.y, 0f));
+            Transform parent = pileParent != null ? pileParent : position.parent;
+            Vector3 world = position.TransformPoint(new Vector3(jitter.x, jitter.y, 0f));
 
-            GameObject pile = Instantiate(noodlePrefab, world, Quaternion.identity, parent);
+            GameObject pile = Instantiate(prefab, world, Quaternion.identity, parent);
 
             SpriteRenderer sr = pile.GetComponent<SpriteRenderer>();
             if (sr != null)
                 sr.sortingOrder = ++_nextSortingOrder;
 
             Collider2D col = pile.GetComponent<Collider2D>();
-            _floorPiles.Add(new FloorPile { Go = pile, Col = col, Sr = sr });
+            _floorPiles.Add(new FloorPile { Go = pile, Col = col, Sr = sr, Kind = kind });
+        }
+
+        void HideBothCups()
+        {
+            if (cupNoodleShin != null)
+                cupNoodleShin.SetActive(false);
+            if (cupNoodleBul != null)
+                cupNoodleBul.SetActive(false);
+        }
+
+        static RamenKind KindFromCupIndex(int cupIndex)
+        {
+            return cupIndex == 1 ? RamenKind.Bul : RamenKind.Shin;
+        }
+
+        GameObject GetCup(RamenKind kind)
+        {
+            return kind == RamenKind.Bul ? cupNoodleBul : cupNoodleShin;
+        }
+
+        Animator GetCupAnimator(RamenKind kind)
+        {
+            return kind == RamenKind.Bul ? cupAnimatorBul : cupAnimatorShin;
+        }
+
+        Transform GetNoodlePosition(RamenKind kind)
+        {
+            return kind == RamenKind.Bul ? bulNoodlePosition : shinNoodlePosition;
+        }
+
+        GameObject GetNoodlePrefab(RamenKind kind)
+        {
+            return kind == RamenKind.Bul ? bulNoodlePrefab : shinNoodlePrefab;
+        }
+
+        string GetPourForwardState(RamenKind kind)
+        {
+            return kind == RamenKind.Bul ? BulPourForwardState : ShinPourForwardState;
+        }
+
+        string GetPourReverseState(RamenKind kind)
+        {
+            return kind == RamenKind.Bul ? BulPourReverseState : ShinPourReverseState;
         }
     }
 }

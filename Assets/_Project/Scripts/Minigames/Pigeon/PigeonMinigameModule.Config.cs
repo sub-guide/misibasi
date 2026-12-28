@@ -22,22 +22,34 @@ namespace MiniParty.Minigames.Pigeon
         [SerializeField] Camera playCamera;
 
         [Header("면 스폰")]
-        [Tooltip("바닥 면 더미. Assets/Pigeon/Prefabs/Noodle.")]
-        [SerializeField] GameObject noodlePrefab;
+        [Tooltip("신라면 바닥 면 더미. Assets/Minigames/Pigeon/Prefabs/Noodle_Shin.")]
+        [SerializeField] GameObject shinNoodlePrefab;
 
-        [Tooltip("Hierarchy CupNoodle. 시작 비활성, 켜면 정방향.")]
-        [SerializeField] GameObject cupNoodle;
+        [Tooltip("불닭볶음면 바닥 면 더미. Assets/Minigames/Pigeon/Prefabs/Noodle_Bul.")]
+        [SerializeField] GameObject bulNoodlePrefab;
 
-        [Tooltip("CupNoodle의 Animator. 드래그. GetComponent 하지 않음.")]
-        [SerializeField] Animator cupAnimator;
+        [Tooltip("Hierarchy CupNoodle_Shin. 시작 비활성, 켜면 정방향.")]
+        [SerializeField] GameObject cupNoodleShin;
 
-        [Tooltip("쏟기 기준점. Hierarchy NoodlePosition.")]
-        [SerializeField] Transform noodlePosition;
+        [Tooltip("CupNoodle_Shin의 Animator. 드래그. GetComponent 하지 않음.")]
+        [SerializeField] Animator cupAnimatorShin;
 
-        [Tooltip("더미 부모. 비우면 NoodlePosition의 부모(PlayField). 면에 붙이면 다음 쏟기 때 같이 움직임.")]
+        [Tooltip("신라면 쏟기 기준점. Hierarchy ShinNoodlePosition.")]
+        [SerializeField] Transform shinNoodlePosition;
+
+        [Tooltip("Hierarchy CupNoodle_Bul. 시작 비활성, 켜면 정방향.")]
+        [SerializeField] GameObject cupNoodleBul;
+
+        [Tooltip("CupNoodle_Bul의 Animator. 드래그. GetComponent 하지 않음.")]
+        [SerializeField] Animator cupAnimatorBul;
+
+        [Tooltip("불닭 쏟기 기준점. Hierarchy BulNoodlePosition.")]
+        [SerializeField] Transform bulNoodlePosition;
+
+        [Tooltip("더미 부모. 비우면 고른 NoodlePosition의 부모(PlayField). 면에 붙이면 다음 쏟기 때 같이 움직임.")]
         [SerializeField] Transform pileParent;
 
-        [Tooltip("한 쏟기에 깔 개수.")]
+        [Tooltip("컵 하나가 한 번 쏟을 때 깔 개수.")]
         [SerializeField] int pilesPerPour = DefaultPilesPerPour;
 
         [Tooltip("NoodlePosition 로컬 원 안 무작위 오프셋.")]
@@ -49,10 +61,16 @@ namespace MiniParty.Minigames.Pigeon
         [Tooltip("거꾸로 재생이 끝난 뒤 다음 정방향까지 초.")]
         [SerializeField] float pourCooldown = DefaultPourCooldown;
 
+        [Tooltip("Begin·쿨다운 뒤 컵마다 더하는 무작위 대기 최소 초.")]
+        [SerializeField] float pourStartDelayMinSeconds = DefaultPourStartDelayMinSeconds;
+
+        [Tooltip("Begin·쿨다운 뒤 컵마다 더하는 무작위 대기 최대 초.")]
+        [SerializeField] float pourStartDelayMaxSeconds = DefaultPourStartDelayMaxSeconds;
+
         [Tooltip("정방향·거꾸로 각각 대기 초. 0이면 Animator 클립 길이.")]
         [SerializeField] float cupPourDuration;
 
-        [Tooltip("Hierarchy Soup. 없어도 됨. 첫 면이 깔릴 때 한 번.")]
+        [Tooltip("Hierarchy Soup. 없어도 됨. 신라면 첫 면이 깔릴 때 한 번.")]
         [SerializeField] GameObject soup;
 
         [Tooltip("Soup의 Animator. 드래그. GetComponent 하지 않음.")]
@@ -77,8 +95,11 @@ namespace MiniParty.Minigames.Pigeon
         [Tooltip("쪽기 재생 배율. 1이 클립 속도. 정방향·역재생 모두. 0 이하는 1.")]
         [SerializeField] float peckSpeed = 1f;
 
-        [Tooltip("적중 1개 점수.")]
+        [Tooltip("신라면 적중 1개 점수.")]
         [SerializeField] int scorePerPile = DefaultScorePerPile;
+
+        [Tooltip("불닭볶음면 적중 1개 감점. 점수는 0 아래로 내려가지 않음.")]
+        [SerializeField] int buldakPenaltyScore = DefaultBuldakPenaltyScore;
 
         [Tooltip("구~. 없어도 됨.")]
         [SerializeField] AudioSource peckSfxSource;

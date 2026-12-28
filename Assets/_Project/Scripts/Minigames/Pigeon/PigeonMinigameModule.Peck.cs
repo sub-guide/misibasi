@@ -150,7 +150,7 @@ namespace MiniParty.Minigames.Pigeon
             if (pile.Go != null)
                 Destroy(pile.Go);
 
-            _score[slotIndex] += Mathf.Max(0, scorePerPile);
+            ApplyPileScore(slotIndex, pile.Kind);
             RefreshScoreLabel(slotIndex);
             SetMouth(slotIndex, true);
         }
@@ -163,6 +163,18 @@ namespace MiniParty.Minigames.Pigeon
 
             _score[slotIndex] += Mathf.Max(0, scorePerPile);
             RefreshScoreLabel(slotIndex);
+        }
+
+        void ApplyPileScore(int slotIndex, RamenKind kind)
+        {
+            if (kind == RamenKind.Bul)
+            {
+                int penalty = Mathf.Max(0, buldakPenaltyScore);
+                _score[slotIndex] = Mathf.Max(0, _score[slotIndex] - penalty);
+                return;
+            }
+
+            _score[slotIndex] += Mathf.Max(0, scorePerPile);
         }
 
         int FindFloorPileIndex(Collider2D col)

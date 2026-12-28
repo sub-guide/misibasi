@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 014bb26344242c54c979ffffe55cb976
+guid: 77e7e2ba304f98e4584a8ce0dd5b51d3
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -43,7 +43,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -108,7 +108,91 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: Bul_1
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 705
+        width: 482
+        height: 486
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49c469bb4689c7048ab270f5dbe58e27
+      internalID: 902945685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bul_2
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 818
+        width: 410
+        height: 364
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b83191d32945de4aade5b88472ddfa0
+      internalID: 19429442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bul_3
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 120
+        width: 436
+        height: 434
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af99483bbf2de9142b818a9b1bb558ca
+      internalID: 1657089002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bul_4
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 7
+        width: 514
+        height: 548
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bdbd784a6491ec4c863bd37acd5d556
+      internalID: 1207556996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -119,7 +203,11 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Bul_1: 902945685
+      Bul_2: 19429442
+      Bul_3: 1657089002
+      Bul_4: 1207556996
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
