@@ -129,6 +129,15 @@ namespace MiniParty.Minigames.Pigeon
         [Tooltip("Canvas Player1 … Player4. 비참가면 이 슬롯 전체를 끔.")]
         [SerializeField] GameObject[] scoreHudSlots = new GameObject[SlotCount];
 
+        [Tooltip("점수 변동 시 Player 슬롯 진동 진폭(px). 0이면 진동 없음.")]
+        [SerializeField] float scoreShakeAmplitude = 10f;
+
+        [Tooltip("점수 진동 지속(초).")]
+        [SerializeField] float scoreShakeDuration = 0.18f;
+
+        [Tooltip("점수 진동 Perlin 주파수(Hz).")]
+        [SerializeField] float scoreShakeFrequency = 28f;
+
         [Header("제한시간")]
         [Tooltip("본게임 초. 0 이하면 타이머 없음.")]
         [SerializeField] float roundDuration = DefaultRoundDuration;

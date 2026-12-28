@@ -1,6 +1,6 @@
 # 05_Pigeon (비둘기야 먹자)
 
-> **문서 기준일**: 2026-12-28 — 입 면 신라면·불닭 분기 구현. Play **미검증**. 면 Sorting Order **Play 확인**(2026-12-28). 이전 1P Play 확인 항목은 아래 스냅샷. HP −1: 1인 없음 · 2인+ 하위 50%. 2~4P Play 미검증.  
+> **문서 기준일**: 2026-12-28 — 점수 변동 시 `Player1`…`Player4` 슬롯 진동 **Play 확인**(2026-12-28). 입 면 신라면·불닭 분기 Play **미검증**. 면 Sorting Order **Play 확인**(2026-12-28). 이전 1P Play 확인 항목은 아래 스냅샷. HP −1: 1인 없음 · 2인+ 하위 50%. 2~4P Play 미검증.  
 > 씬·프리팹 조립은 에디터 작업(채팅 Step-by-Step). 본 문서에는 에디터 클릭 절차를 두지 않는다.
 
 ---
@@ -13,7 +13,7 @@
 | C# (`IMinigameModule`) | **구현** | 커서·쏟기·쪽기·HUD. 신라면·불닭 두 종류. 두 종류 Play 미검증. 2~4P 미검증 |
 | 라면 종류 | **구현** | 신라면·불닭 컵이 각자 쏟음. 컵마다 `pilesPerPour`. 신라면 +100·국물. 불닭 −100·면만. 점수 바닥 0 |
 | 메뉴 카탈로그·씬 로드 | **Play 확인** | catalog `id` = `pigeon` · `pigeonSceneName` = `Minigame_Pigeon` |
-| 점수 HUD | **1P Play 확인** | 비참가는 `Player1`…`Player4` 슬롯 전체 Off |
+| 점수 HUD | **Play 확인** | 비참가는 `Player1`…`Player4` 슬롯 전체 Off. 점수 변동 시 `Player*` 슬롯 진동 **Play 확인**(2026-12-28) |
 | 제한시간 | **1P Play 확인** | 30초. 빨간 경과 + 하얀 로드 + `0:00/0:30` + `Circle` X `-900`→`900` |
 | 쪽기 사운드 | **1P Play 확인** | 등장마다 `goo0`…`goo4` 중 하나. `peckSfxSource` = `Audio_Sfx` |
 | 쏟기 사운드 | **구현** | 컵이 쏟기 시작할 때마다 `LetsEat` 1회. 같은 `Audio_Sfx`. 독립 쏟기 Play 미검증 |
@@ -40,6 +40,7 @@
 | 제한시간 글자 | `Timer` 자식 `Text`. `0:00/0:30`처럼 경과 초(내림)/`roundDuration`. 슬래시 앞뒤 공백 없음 |
 | 재생 머리 | `Bar` 자식 `Circle`. `roundTimerPlayhead`. 게임 시간 비율로 Anchored X **`-900`→`900`**. Y는 씬 값 |
 | HP −1 | 1인 없음. 2인+ 하위 50%. 미니게임 안에서는 하트 안 깎음 |
+| 점수 진동 | 점수가 **실제로 바뀔 때만** 해당 `Player1`…`Player4` 슬롯이 흔들림. `Score_P*`는 슬롯 자식이라 같이 움직임. 오름·내림 같음. 0점에서 불닭은 숫자 그대로라 진동 없음. **Play 확인**(2026-12-28) |
 
 ---
 
@@ -66,6 +67,7 @@
 
 - 신라면 컵과 불닭 컵은 **각자** 쏟기 사이클을 돈다. 종류를 무작위로 하나 고르지 않음. `Begin` 때 각 컵은 `pourStartDelayMinSeconds`~`MaxSeconds`(기본 0~2) 무작위 대기 후 자기 정방향. 역재생 뒤에는 `pourCooldown`에 같은 무작위 대기를 더한 뒤 다시 정방향. 그 컵의 Position만 `playCamera` 화면 안 무작위 **월드** 좌표로 옮김(컵도 자식이라 같이 이동). 정방향 `Shin` 또는 `Bul`. 컵 시작마다 `pourSfxClip`을 `peckSfxSource`로 `PlayOneShot`(비면 생략). 정방향 끝 → 신라면이면 **국물 `Soup` 1회**(연결돼 있으면), 불닭이면 국물 없음. 지터를 가까운 순으로 그 컵 프리팹을 `pilesPerPour`개 월드 `Instantiate` (`pileParent` 없으면 해당 Position의 parent). 기존 면은 따라가지 않음. → 역재생 → 그 컵만 끔. 두 컵 위치는 각자 무작위라 화면에서 겹칠 수 있음.
 - 신라면 더미 **1개 = +100** (`scorePerPile`). 불닭 더미 **1개 = −100** (`buldakPenaltyScore`). 점수는 **0 아래 없음**. 0점이어도 면은 사라짐.
+- 점수가 실제로 바뀌면 그 슬롯 `Player1`…`Player4`가 `scoreShakeAmplitude` / `Duration` / `Frequency`로 위치 진동. `Score_P*`는 따로 흔들지 않음. 오름·내림 같음. 연속 변동이면 처음부터 다시. 운영자 키 1~4도 점수가 오르면 진동. 0점에서 불닭은 진동 없음.
 - 커서가 면 더미와 **겹친 상태**에서 버튼 **1회당 최대 1개**.
 - 연습용 랜덤 스폰 **없음**. 보너스 라면은 이후.
 
@@ -120,8 +122,9 @@ Minigame_Pigeon
 │               └── BulNoodle  불닭 입 면. **비활성**
 ├── Canvas
 │   ├── PlayerSlot
-│   │   └── Player1 … Player4     비참가 시 슬롯 전체 Off
-│   │       └── Score_P1 … Score_P4   TMP `{n}점`
+│   │   └── Player1 … Player4     비참가 시 슬롯 전체 Off. 점수 변동 시 진동
+│   │       └── Background
+│   │           └── Score_P1 … Score_P4   TMP `{n}점`
 │   ├── YoutubeOverlay
 │   │   ├── Timer
 │   │   │   └── Text           TMP. `roundTimerLabel`
@@ -149,8 +152,8 @@ Minigame_Pigeon
 | `Pigeon` | 쪽기 연출. Sorting Order **1001** |
 | `Pigeon/Noodle` | 신라면 적중 후 **PeckReverse 동안만**. **시작 비활성**. Sorting Order **1002**. 스프라이트 `ShinPickedNoodle` |
 | `Pigeon/BulNoodle` | 불닭 적중 후 **PeckReverse 동안만**. **시작 비활성**. Sorting Order **1002**. 스프라이트 `BulPickedNoodle` |
-| `Score_P*` | 슬롯 점수 TMP. 형식 `{점수}점` |
-| `Player1`…`Player4` | 점수 HUD 슬롯. 비참가 시 **슬롯 전체** 비활성 |
+| `Score_P*` | 슬롯 점수 TMP. 형식 `{점수}점`. `Background` 자식 |
+| `Player1`…`Player4` | 점수 HUD 슬롯. 비참가 시 **슬롯 전체** 비활성. 점수 변동 시 위치 진동 |
 | `TimerFill` | 빨간 경과. `roundTimerFill`. 시작 fill 0. `Bar` 자식. 씬 **1800×10**, Y **-410** |
 | `Circle` | 재생 머리. `roundTimerPlayhead`. X는 `playheadStartX` **-900** → `playheadEndX` **900**. Y는 유지 |
 | `Text` | `Timer` 자식 TMP. `roundTimerLabel`. `m:ss/m:ss` |
@@ -174,13 +177,14 @@ Minigame_Pigeon
 | `ApplyPileScore` | 신라면 `+scorePerPile`. 불닭 `max(0, score - buldakPenaltyScore)` |
 | `PigeonMinigameModule.Peck.cs` | `TickPeck` · 좌 `Peck` / 우 `PeckRight` · `ResolvePeckHit` |
 | `PigeonMinigameModule.Hud.cs` | `{n}점`. 비참가는 `scoreHudSlots`(Player1…4) Off |
+| `PigeonMinigameModule.ScoreShake.cs` | 점수 변동 시 `Player*` 슬롯 `anchoredPosition` Perlin 진동. rest 복귀 |
 | `PigeonMinigameModule.RandomSfx.cs` | 라운드 중 `randomSfxClip` 1개. 끝난 뒤 간격 랜덤 |
 | `PigeonMinigameModule.Timer.cs` | 빨강 경과/30. 하양 로드 점프. 글자 `FormatRoundClock`. `Circle`은 `MovePlayheadAlongRound`. `roundDuration` **30** |
 | `PigeonMinigameModule.ExitSequence.cs` | hold 0.35 + Fade Out 1 → `OnComplete` |
 | `PigeonHpLossRules` | 1인 skip. 2인+ `count/2`명 `HpLostThisSession` |
 | `ClampToCamera` | `playCamera` Orthographic 뷰를 커서 부모 로컬로 Clamp |
 
-Inspector: `cursors[4]` · `cursorSpeed` **120** · `playCamera`. 스폰: `shinNoodlePrefab` · `bulNoodlePrefab` · `cupNoodleShin` · `cupAnimatorShin` · `shinNoodlePosition` · `cupNoodleBul` · `cupAnimatorBul` · `bulNoodlePosition` · `pileParent` · `pilesPerPour` **5** · `spawnJitterRadius` **30** · `pileSpawnStagger` **0.15** · `pourCooldown` **4** · `pourStartDelayMinSeconds` **0** · `pourStartDelayMaxSeconds` **2** · `cupPourDuration` **0** · `soup` · `soupAnimator` · `pourSfxClip` · `randomSfxClip` · `randomSfxIntervalMinSeconds` **4** · `randomSfxIntervalMaxSeconds` **8**. 쪽기: `peckPigeons[4]` · `peckAnimators[4]` · `mouthNoodles[4]` · `mouthBulNoodles[4]` · `peckCursorColliders[4]` · `peckDuration` **0** · `peckSpeed` **1** · `scorePerPile` **100** · `buldakPenaltyScore` **100** · `peckSfxSource` · `peckSfxClips` **5칸**. HUD: `scoreLabels[4]` · `scoreHudSlots[4]`. 타이머: `roundDuration` **30** · `roundTimerFill` · `roundTimerLabel` · `roundTimerPlayhead` · `playheadStartX` **-900** · `playheadEndX` **900** · `roundTimerBuffer` · `bufferFirstChunkSeconds` **3** · `bufferChunkMinSeconds` **1.5** · `bufferChunkMaxSeconds` **4** · `bufferJumpIntervalMinSeconds` **0.6** · `bufferJumpIntervalMaxSeconds` **1.8** · `exitScreenFader` · `sessionEndHoldSeconds` **0.35** · `exitFadeOutSeconds` **1**. 씬 저장값은 `cursorSpeed` **300** · `pilesPerPour` **10** · `pourCooldown` **0** · `pourStartDelayMinSeconds` **0** · `pourStartDelayMaxSeconds` **2** · `peckSpeed` **2** · `roundDuration` **60**.
+Inspector: `cursors[4]` · `cursorSpeed` **120** · `playCamera`. 스폰: `shinNoodlePrefab` · `bulNoodlePrefab` · `cupNoodleShin` · `cupAnimatorShin` · `shinNoodlePosition` · `cupNoodleBul` · `cupAnimatorBul` · `bulNoodlePosition` · `pileParent` · `pilesPerPour` **5** · `spawnJitterRadius` **30** · `pileSpawnStagger` **0.15** · `pourCooldown` **4** · `pourStartDelayMinSeconds` **0** · `pourStartDelayMaxSeconds` **2** · `cupPourDuration` **0** · `soup` · `soupAnimator` · `pourSfxClip` · `randomSfxClip` · `randomSfxIntervalMinSeconds` **4** · `randomSfxIntervalMaxSeconds` **8**. 쪽기: `peckPigeons[4]` · `peckAnimators[4]` · `mouthNoodles[4]` · `mouthBulNoodles[4]` · `peckCursorColliders[4]` · `peckDuration` **0** · `peckSpeed` **1** · `scorePerPile` **100** · `buldakPenaltyScore` **100** · `peckSfxSource` · `peckSfxClips` **5칸**. HUD: `scoreLabels[4]` · `scoreHudSlots[4]` · `scoreShakeAmplitude` **10** · `scoreShakeDuration` **0.18** · `scoreShakeFrequency` **28**. 타이머: `roundDuration` **30** · `roundTimerFill` · `roundTimerLabel` · `roundTimerPlayhead` · `playheadStartX` **-900** · `playheadEndX` **900** · `roundTimerBuffer` · `bufferFirstChunkSeconds` **3** · `bufferChunkMinSeconds` **1.5** · `bufferChunkMaxSeconds` **4** · `bufferJumpIntervalMinSeconds` **0.6** · `bufferJumpIntervalMaxSeconds` **1.8** · `exitScreenFader` · `sessionEndHoldSeconds` **0.35** · `exitFadeOutSeconds` **1**. 씬 저장값은 `cursorSpeed` **300** · `pilesPerPour` **10** · `pourCooldown` **0** · `pourStartDelayMinSeconds` **0** · `pourStartDelayMaxSeconds` **2** · `peckSpeed` **2** · `roundDuration` **60**.
 
 **이번 슬라이스에 없음**: 2~4P 부스 검증.
 
@@ -194,4 +198,4 @@ Inspector: `cursors[4]` · `cursorSpeed` **120** · `playCamera`. 스폰: `shinN
 | 비둘기 진입 방향 | 에디터 `Peck` / `PeckRight` |
 | 보너스 라면 | 종류 미정. 이후 |
 
-문서 갱신: **2026-12-28** (입 면 신라면·불닭 분기) · **2026-12-28** (면 Sorting Order Play 확인) · **2026-12-28** (면 Sorting Order가 컵·비둘기·커서 위로 올라가지 않게) · **2026-12-25** (신라면·불닭 독립 쏟기) · **2026-12-25** (신라면·불닭 두 종류) · **2026-10-26** (라운드 `Delicious` 1P Play 확인) · **2026-10-26** (라운드 랜덤 클립 1개) · **2026-10-26** (쪽기 `peckSpeed`) · **2026-10-26** (쏟기 `LetsEat` 1P Play 확인) · **2026-10-26** (쏟기 시작 `pourSfxClip` 1회) · **2026-10-26** (쪽기 `goo` 랜덤 1P Play 확인) · **2026-10-26** (쪽기 등장 사운드 5클립 랜덤) · **2026-10-26** (`Circle` X 1P Play 확인) · **2026-10-26** (`Circle` X `-900`→`900`) · **2026-10-26** (`Circle` X `-410`→`410`) · **2026-10-26** (`Circle`이 빨간 끝 추적) · **2026-10-26** (제한시간 글자 1P Play 확인) · **2026-10-26** (제한시간 글자 `m:ss/m:ss`) · **2026-10-26** (하단 바 하얀 로드 1P Play 확인) · **2026-10-26** (하단 바 하얀 로드 점프) · **2026-09-13** (HP −1 1인 skip·2인+ 하위 50%) · **2026-09-13** (타이머·HUD·Results 1P Play 확인) · **2026-09-13** (HUD 슬롯 단위 On/Off) · **2026-09-13** (제한시간 바·Results) · **2026-09-13** (1P Play 확인) · **2026-09-13** (점수 HUD) · **2026-09-12** (국물 Soup 1회) · **2026-09-12** (좌 Peck / 우 PeckRight) · **2026-09-10** (쪽기 Peck→판정→PeckReverse) · **2026-09-10** (NoodlePosition 화면 무작위·면 월드 스폰) · **2026-09-10** (중앙부터 차례 스폰) · **2026-09-10** (역재생 정규화 0) · **2026-09-09** (`CupNoodleReverse` Play) · **2026-09-09** (면 스폰) · **2026-09-09** (playCamera·id Play 확인) · **2026-09-09** (커서 이동 Play 확인) · **2026-09-09** (커서 이동) · **2026-09-09** (연습 없음) · **2026-09-07** (사용자 씬이 계약) · **2026-09-06** (초안 Hierarchy, 폐기)
+문서 갱신: **2026-12-28** (Player 슬롯 점수 진동 Play 확인) · **2026-12-28** (점수 변동 `Player*` 슬롯 진동) · **2026-12-28** (점수 변동 `Score_P*` 진동) · **2026-12-28** (입 면 신라면·불닭 분기) · **2026-12-28** (면 Sorting Order Play 확인) · **2026-12-28** (면 Sorting Order가 컵·비둘기·커서 위로 올라가지 않게) · **2026-12-25** (신라면·불닭 독립 쏟기) · **2026-12-25** (신라면·불닭 두 종류) · **2026-10-26** (라운드 `Delicious` 1P Play 확인) · **2026-10-26** (라운드 랜덤 클립 1개) · **2026-10-26** (쪽기 `peckSpeed`) · **2026-10-26** (쏟기 `LetsEat` 1P Play 확인) · **2026-10-26** (쏟기 시작 `pourSfxClip` 1회) · **2026-10-26** (쪽기 `goo` 랜덤 1P Play 확인) · **2026-10-26** (쪽기 등장 사운드 5클립 랜덤) · **2026-10-26** (`Circle` X 1P Play 확인) · **2026-10-26** (`Circle` X `-900`→`900`) · **2026-10-26** (`Circle` X `-410`→`410`) · **2026-10-26** (`Circle`이 빨간 끝 추적) · **2026-10-26** (제한시간 글자 1P Play 확인) · **2026-10-26** (제한시간 글자 `m:ss/m:ss`) · **2026-10-26** (하단 바 하얀 로드 1P Play 확인) · **2026-10-26** (하단 바 하얀 로드 점프) · **2026-09-13** (HP −1 1인 skip·2인+ 하위 50%) · **2026-09-13** (타이머·HUD·Results 1P Play 확인) · **2026-09-13** (HUD 슬롯 단위 On/Off) · **2026-09-13** (제한시간 바·Results) · **2026-09-13** (1P Play 확인) · **2026-09-13** (점수 HUD) · **2026-09-12** (국물 Soup 1회) · **2026-09-12** (좌 Peck / 우 PeckRight) · **2026-09-10** (쪽기 Peck→판정→PeckReverse) · **2026-09-10** (NoodlePosition 화면 무작위·면 월드 스폰) · **2026-09-10** (중앙부터 차례 스폰) · **2026-09-10** (역재생 정규화 0) · **2026-09-09** (`CupNoodleReverse` Play) · **2026-09-09** (면 스폰) · **2026-09-09** (playCamera·id Play 확인) · **2026-09-09** (커서 이동 Play 확인) · **2026-09-09** (커서 이동) · **2026-09-09** (연습 없음) · **2026-09-07** (사용자 씬이 계약) · **2026-09-06** (초안 Hierarchy, 폐기)

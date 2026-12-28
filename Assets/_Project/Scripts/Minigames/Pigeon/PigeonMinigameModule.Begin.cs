@@ -42,6 +42,7 @@ namespace MiniParty.Minigames.Pigeon
             }
 
             RefreshAllScoreLabels();
+            ResetAllScoreShakes();
             RefreshRoundTimer();
 
             _pourArmed = TryArmPour();

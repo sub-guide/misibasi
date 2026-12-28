@@ -3753,7 +3753,7 @@ MonoBehaviour:
   - {fileID: 1343334616}
   - {fileID: 7994679}
   peckDuration: 0
-  peckSpeed: 2
+  peckSpeed: 4
   scorePerPile: 100
   buldakPenaltyScore: 100
   peckSfxSource: {fileID: 749393098}
@@ -3777,6 +3777,9 @@ MonoBehaviour:
   - {fileID: 309080860}
   - {fileID: 1705268295}
   - {fileID: 463123314}
+  scoreShakeAmplitude: 10
+  scoreShakeDuration: 0.18
+  scoreShakeFrequency: 28
   roundDuration: 60
   roundTimerFill: {fileID: 893564112}
   roundTimerLabel: {fileID: 575599513}

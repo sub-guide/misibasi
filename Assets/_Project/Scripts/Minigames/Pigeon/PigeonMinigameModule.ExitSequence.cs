@@ -28,6 +28,7 @@ namespace MiniParty.Minigames.Pigeon
             {
                 if (_peckPhase[i] != PeckPhase.Idle)
                     EndPeck(i);
+                StopScoreShake(i);
             }
 
             MinigameSessionReport report = BuildSessionReport();

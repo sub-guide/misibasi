@@ -150,8 +150,11 @@ namespace MiniParty.Minigames.Pigeon
             if (pile.Go != null)
                 Destroy(pile.Go);
 
+            int scoreBefore = _score[slotIndex];
             ApplyPileScore(slotIndex, pile.Kind);
             RefreshScoreLabel(slotIndex);
+            if (_score[slotIndex] != scoreBefore)
+                TriggerScoreShake(slotIndex);
             SetMouth(slotIndex, true, pile.Kind);
         }
 
@@ -161,8 +164,11 @@ namespace MiniParty.Minigames.Pigeon
             if (!OperatorScoreGrantInput.WasPressed(slotIndex))
                 return;
 
+            int scoreBefore = _score[slotIndex];
             _score[slotIndex] += Mathf.Max(0, scorePerPile);
             RefreshScoreLabel(slotIndex);
+            if (_score[slotIndex] != scoreBefore)
+                TriggerScoreShake(slotIndex);
         }
 
         void ApplyPileScore(int slotIndex, RamenKind kind)
