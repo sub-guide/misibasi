@@ -980,15 +980,11 @@ MonoBehaviour:
   - {fileID: 273360206}
   - {fileID: 1392864021}
   - {fileID: 1188421282}
-  gameOverFadeSeconds: 0.5
-  gameOverFadeAlpha: 250
-  hpFlipDelayAfterRevealSeconds: 0.5
-  loserHitDurationSeconds: 0.45
-  hpStepDelaySeconds: 0.12
-  hpHitClip: {fileID: 8300000, guid: 7245fb2905cf58442b5dca243a24d705, type: 3}
   rankingRevealIntervalSeconds: 1
   sfxSource: {fileID: 1422545611}
   rankRevealClip: {fileID: 0}
+  ggClip: {fileID: 8300000, guid: bf27bdfd86b30f945866710e87ca71ac, type: 3}
+  ggClipVolume: 1
 --- !u!114 &1422545609
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1028,7 +1024,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 8300000, guid: 7245fb2905cf58442b5dca243a24d705, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0

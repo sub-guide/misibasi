@@ -13,6 +13,13 @@ namespace MiniParty.Result
 
         [SerializeField] AudioClip rankRevealClip;
 
+        [Header("진입 SFX")]
+        [Tooltip("Results 진입 시 1회 PlayOneShot. 비우면 재생하지 않음.")]
+        [SerializeField] AudioClip ggClip;
+
+        [Tooltip("GG 클립 PlayOneShot 볼륨.")]
+        [SerializeField] [Range(0f, 1f)] float ggClipVolume = 1f;
+
         List<ResultRankingUtility.RankRevealGroup> _rankRevealGroups;
 
         IEnumerator CoRankingReveal()
@@ -103,6 +110,14 @@ namespace MiniParty.Result
                 ResultSlotView view = i < slotViews.Length ? slotViews[i] : null;
                 view?.RevealRanking(0, 0, practice: true);
             }
+        }
+
+        void PlayGgSfx()
+        {
+            if (sfxSource == null || ggClip == null)
+                return;
+
+            sfxSource.PlayOneShot(ggClip, ggClipVolume);
         }
 
         void PlayRankRevealSfx()

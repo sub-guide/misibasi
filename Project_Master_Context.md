@@ -338,7 +338,7 @@ AI는 **어떤 경우에도 PC를 조작하지 않는다.** 사용자가 이번 
 | `Minigame_Pigeon` | 비둘기야 먹자. Player 슬롯 점수 진동·매움 스턴 **Play 확인**(2026-12-28). 쏟기 주기 2배·신라면·불닭 독립 쏟기 **구현**. Play 확인 대기. HP 1인 skip · 2인+ 하위 50% |
 | `Minigame_Flounder` | 물 만난 광어(팀원 제작, 2026-11-04 합침). HP는 Pigeon과 동일. **Play 확인** |
 | `Minigame_TimeChallenge` | 스톱워치. 3라운드 시간 맞추기 · 공통 종료 · HP는 Pigeon과 동일. **Play 확인** |
-| `Results` | 등수·점수 · Enter 복귀 |
+| `Results` | 등수·점수 · Enter 복귀. 진입 GG 1회 **Play 확인**(2026-12-28) |
 
 ---
 
@@ -422,4 +422,4 @@ AI는 **어떤 경우에도 PC를 조작하지 않는다.** 사용자가 이번 
 
 ---
 
-*마스터 파일 갱신: 2026-12-28 — Pigeon 매움 스턴 Play 확인*
+*마스터 파일 갱신: 2026-12-28 — Results 진입 GG Play 확인*

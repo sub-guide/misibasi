@@ -51,6 +51,7 @@ namespace MiniParty.Result
                 _playedMask[i] = true;
 
             ResolveSlotViews();
+            PlayGgSfx();
             StartCoroutine(CoRunFlow());
         }
 
